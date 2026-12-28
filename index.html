@@ -4,20 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>A Little Surprise for You</title>
+  <link rel="icon" type="image/webp" href="stickers/cat-glasses.webp" />
   <meta name="description" content="Special delivery: a tiny corner of the internet made just for Mera Cutu." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Special Delivery for Mera Cutu" />
   <meta property="og:description" content="Someone who adores you packed a little surprise inside. Tap to open!" />
-  <meta property="og:image" content="bouquets/pink-roses.jpg" />
+  <meta property="og:image" content="https://surprise-her.vercel.app/bouquets/pink-roses.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Special Delivery for Mera Cutu" />
   <meta name="twitter:description" content="Someone who adores you packed a little surprise inside. Tap to open!" />
-  <meta name="twitter:image" content="bouquets/pink-roses.jpg" />
+  <meta name="twitter:image" content="https://surprise-her.vercel.app/bouquets/pink-roses.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css?v=17" />
+  <script src="vendor/lucide.min.js"></script>
 </head>
 <body>
   <!-- Floating ambient background icons -->
@@ -32,12 +33,6 @@
 
   <!-- Particle layer for icon bursts -->
   <div id="particle-layer" aria-hidden="true"></div>
-
-  <!-- Sound Toggle -->
-  <button id="sound-toggle" class="sound-btn" aria-label="Toggle cute sound effects" title="Toggle cute sounds">
-    <i data-lucide="volume-2" class="icon-sm"></i>
-    <span>Sounds On</span>
-  </button>
 
   <!-- INTRO SCREEN: Interactive Envelope -->
   <section id="intro-screen" class="intro-screen">
@@ -66,6 +61,10 @@
         <i data-lucide="heart" class="icon-xs icon-fill-pink"></i>
         <span>Made with love, All <span data-bind="yourName">Yours</span></span>
       </div>
+      <button id="sound-toggle" class="sound-btn" aria-label="Toggle cute sound effects" title="Toggle cute sounds">
+        <i data-lucide="volume-2" class="icon-sm"></i>
+        <span>Sounds On</span>
+      </button>
     </div>
 
     <!-- INTERFACE 1: Virtual Hugs & Flower Bouquet -->
@@ -266,6 +265,12 @@
       <div class="wheel-stage">
         <div class="wheel-pointer"><i data-lucide="chevron-down"></i></div>
         <div id="spin-wheel" class="spin-wheel">
+          <span class="wheel-slice-label s-0">Movie</span>
+          <span class="wheel-slice-label s-1">Talk</span>
+          <span class="wheel-slice-label s-2">Sleep</span>
+          <span class="wheel-slice-label s-3">Songs</span>
+          <span class="wheel-slice-label s-4">Love</span>
+          <span class="wheel-slice-label s-5">20Q</span>
           <span class="wheel-center"><i data-lucide="heart" class="icon-fill-pink"></i></span>
         </div>
         <button id="spin-btn" type="button" class="primary-btn">
@@ -280,6 +285,10 @@
 
     <!-- Send a Message Back -->
     <section id="message-card" class="card message-card hidden">
+      <div id="keepsake-bag" class="keepsake-bag hidden">
+        <p class="keepsake-bag-title"><i data-lucide="shopping-bag" class="icon-xs"></i> Today's Keepsake Bag</p>
+        <ul id="keepsake-list" class="keepsake-list"></ul>
+      </div>
       <div class="message-header">
         <h3><i data-lucide="mail-plus" class="icon-sm"></i> Send a Little Note Back to Me</h3>
         <p>Tell me anything on your mind, it pings me right away!</p>
@@ -316,6 +325,7 @@
       <div class="sent-icon"><i data-lucide="heart" class="icon-lg icon-fill-pink"></i></div>
       <h2>Message Sent Straight to My Heart!</h2>
       <p id="sent-preview" class="sent-preview"></p>
+      <p id="delivery-status" class="delivery-status"></p>
       <div class="note-card sent-romantic-box">
         <p id="sent-romantic-msg">I miss you so much too, mera cutu! Sending you 1000x forehead &amp; cheek kisses right through the screen.</p>
       </div>
@@ -331,7 +341,7 @@
     </footer>
   </main>
 
-  <script src="config.js?v=16"></script>
-  <script src="script.js?v=16"></script>
+  <script src="config.js?v=17"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>

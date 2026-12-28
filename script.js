@@ -120,94 +120,168 @@
   // ============================================================
   // LIVE NOTIFICATION HELPER (/api/notify -> ntfy.sh/cutu, or Discord)
   // ============================================================
-  function sendUpdate(title, message) {
+  async function sendUpdate(title, message) {
     const notify = cfg.notify || {};
     const discordUrl = (notify.discordWebhookUrl || "").trim();
+    let delivered = false;
 
     if (window.location.protocol.startsWith("http")) {
-      fetch("/api/notify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, message })
-      }).catch(() => {});
+      try {
+        const resp = await fetch("/api/notify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, message })
+        });
+        if (resp.ok) delivered = true;
+      } catch {
+        // Ignore offline/network errors
+      }
     }
 
     if (discordUrl) {
-      fetch(discordUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: `**${title}**\n${message}` })
-      }).catch(() => {});
+      try {
+        const resp = await fetch(discordUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: `**${title}**\n${message}` })
+        });
+        if (resp.ok) delivered = true;
+      } catch {
+        // Ignore network errors
+      }
+    }
+
+    return delivered;
+  }
+
+  // ============================================================
+  // DOWNLOADABLE PNG KEEPSAKE GENERATOR (With Image + Date Stamp)
+  // ============================================================
+  function drawKeepsakeCanvas(headerText, mainText, subText, filename, loadedImg) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 860;
+    canvas.height = 540;
+    const ctx = canvas.getContext("2d");
+
+    const grad = ctx.createLinearGradient(0, 0, 860, 540);
+    grad.addColorStop(0, "#fff0f5");
+    grad.addColorStop(1, "#fff8f3");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 860, 540);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#3d2c2e";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(36, 36, 788, 468, 32);
+    ctx.fill();
+    ctx.stroke();
+
+    const hasImg = Boolean(loadedImg);
+    const textCenterX = hasImg ? 545 : 430;
+    const maxTextWidth = hasImg ? 420 : 640;
+
+    if (hasImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(68, 95, 250, 250, 24);
+      ctx.clip();
+      ctx.drawImage(loadedImg, 68, 95, 250, 250);
+      ctx.restore();
+      ctx.strokeStyle = "#ffb5c5";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(68, 95, 250, 250, 24);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#ff6b8b";
+    ctx.font = "bold 28px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(headerText, textCenterX, 125);
+
+    ctx.fillStyle = "#3d2c2e";
+    ctx.font = "bold 24px sans-serif";
+    const words = mainText.split(" ");
+    const lines = [];
+    let line = "";
+    for (const word of words) {
+      const test = line ? `${line} ${word}` : word;
+      if (ctx.measureText(test).width > maxTextWidth) {
+        lines.push(line);
+        line = word;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+
+    let y = 215 - (lines.length - 1) * 16;
+    for (const l of lines.slice(0, 5)) {
+      ctx.fillText(l, textCenterX, y);
+      y += 38;
+    }
+
+    const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    ctx.fillStyle = "#7a5c61";
+    ctx.font = "600 18px sans-serif";
+    ctx.fillText(`${subText} | ${todayStr}`, 430, 455);
+
+    const link = document.createElement("a");
+    link.download = filename;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  function downloadKeepsakeCard(headerText, mainText, subText, filename, imagePath = null) {
+    try {
+      if (!imagePath) {
+        drawKeepsakeCanvas(headerText, mainText, subText, filename, null);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => drawKeepsakeCanvas(headerText, mainText, subText, filename, img);
+      img.onerror = () => drawKeepsakeCanvas(headerText, mainText, subText, filename, null);
+      img.src = imagePath;
+    } catch {
+      // Ignore canvas errors if unsupported
     }
   }
 
   // ============================================================
-  // DOWNLOADABLE PNG KEEPSAKE GENERATOR (Client-side Canvas)
+  // KEEPSAKE BAG & BOUQUET PRELOADER
   // ============================================================
-  function downloadKeepsakeCard(headerText, mainText, subText, filename) {
-    try {
-      const canvas = document.createElement("canvas");
-      canvas.width = 800;
-      canvas.height = 500;
-      const ctx = canvas.getContext("2d");
+  const keepsakeItems = new Set();
+  const keepsakeBagEl = document.getElementById("keepsake-bag");
+  const keepsakeListEl = document.getElementById("keepsake-list");
 
-      // Soft cream-blush background
-      const grad = ctx.createLinearGradient(0, 0, 800, 500);
-      grad.addColorStop(0, "#fff0f5");
-      grad.addColorStop(1, "#fff8f3");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 800, 500);
+  function addToKeepsakeBag(itemText) {
+    keepsakeItems.add(itemText);
+    if (!keepsakeBagEl || !keepsakeListEl) return;
+    keepsakeListEl.innerHTML = "";
+    keepsakeItems.forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      keepsakeListEl.appendChild(li);
+    });
+    keepsakeBagEl.classList.toggle("hidden", keepsakeItems.size === 0);
+  }
 
-      // Cute card border
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#3d2c2e";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.roundRect(40, 40, 720, 420, 32);
-      ctx.fill();
-      ctx.stroke();
-
-      // Header pill
-      ctx.fillStyle = "#ff6b8b";
-      ctx.font = "bold 30px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(headerText, 400, 120);
-
-      // Word-wrapped main text
-      ctx.fillStyle = "#3d2c2e";
-      ctx.font = "bold 28px sans-serif";
-      const words = mainText.split(" ");
-      const lines = [];
-      let line = "";
-      for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > 620) {
-          lines.push(line);
-          line = word;
-        } else {
-          line = test;
-        }
-      }
-      if (line) lines.push(line);
-
-      let y = 210 - (lines.length - 1) * 18;
-      for (const l of lines.slice(0, 5)) {
-        ctx.fillText(l, 400, y);
-        y += 42;
-      }
-
-      // Footer text
-      ctx.fillStyle = "#7a5c61";
-      ctx.font = "600 20px sans-serif";
-      ctx.fillText(subText, 400, 405);
-
-      const link = document.createElement("a");
-      link.download = filename;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch {
-      // Ignore canvas errors if unsupported
-    }
+  function preloadBouquets() {
+    const files = [
+      "bouquets/pink-roses.jpg",
+      "bouquets/lavender-chamomile.jpg",
+      "bouquets/tulips-daisy.jpg",
+      "bouquets/red-peony.jpg",
+      "bouquets/sunflowers.jpg",
+      "bouquets/cherry-blossom.jpg",
+      "bouquets/hydrangea-pastel.jpg",
+      "bouquets/white-lilies.jpg"
+    ];
+    files.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
   }
 
   // ============================================================
@@ -306,6 +380,7 @@
 
   openBtn.addEventListener("click", () => {
     playChime();
+    preloadBouquets();
     const rect = openBtn.getBoundingClientRect();
     spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
 
@@ -450,6 +525,7 @@
       playChime();
       spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 14, flowerIcons);
       markPageComplete("view-hugs-flowers");
+      addToKeepsakeBag(`Bouquet: ${currentBouquet.name}`);
       sendUpdate("Virtual Bouquet!", `${cfg.herName || "She"} picked ${currentBouquet.name}! Bouquets: ${flowers} | Hugs: ${hugs}`);
     });
   }
@@ -459,10 +535,11 @@
     downloadBouquetBtn.addEventListener("click", () => {
       playPop();
       downloadKeepsakeCard(
-        `Bouquet: ${currentBouquet.name}`,
+        currentBouquet.name,
         currentBouquet.msg,
-        `Hugs: ${hugs} | Bouquets: ${flowers} | Made with love`,
-        "for-mera-cutu-bouquet.png"
+        `Hugs: ${hugs} | Bouquets: ${flowers}`,
+        "for-mera-cutu-bouquet.png",
+        currentBouquet.img
       );
     });
   }
@@ -551,6 +628,7 @@
         const rect = card.getBoundingClientRect();
         spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
         markPageComplete("view-vouchers");
+        addToKeepsakeBag(`Voucher: ${v.title}`);
         sendUpdate("Voucher Claimed!", `${cfg.herName || "She"} flipped open: ${v.title}`);
       }
     };
@@ -727,6 +805,7 @@
       playChime();
       spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 16);
       markPageComplete("view-gift-box");
+      addToKeepsakeBag(`Gift: ${currentGift.title}`);
       sendUpdate("Virtual Gift Unwrapped!", `${cfg.herName || "She"} unwrapped: ${currentGift.title}`);
     });
   }
@@ -782,6 +861,7 @@
         spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 16);
         spinBtn.disabled = false;
         markPageComplete("view-spin-wheel");
+        addToKeepsakeBag(`Plan: ${picked}`);
         sendUpdate("Date Wheel Spin!", `${cfg.herName || "She"} spun: ${picked}`);
       }, 3000);
     });
@@ -796,6 +876,7 @@
   const messageCard = document.getElementById("message-card");
   const messageSentView = document.getElementById("view-message-sent");
   const sentPreview = document.getElementById("sent-preview");
+  const deliveryStatus = document.getElementById("delivery-status");
   const sentRomanticMsg = document.getElementById("sent-romantic-msg");
   const sendAnotherBtn = document.getElementById("send-another-btn");
 
@@ -826,7 +907,7 @@
     return replyQueue.pop();
   }
 
-  function handleSendNote(e) {
+  async function handleSendNote(e) {
     if (e) e.preventDefault();
     if (!replyInput) return;
     const msg = replyInput.value.trim();
@@ -835,7 +916,7 @@
       return;
     }
 
-    sendUpdate(`💌 Note from ${cfg.herName || "Her"}`, msg);
+    if (replySendBtn) replySendBtn.disabled = true;
     playChime();
 
     // Remember which surprise views were open, then switch to the dedicated Message Sent page
@@ -851,12 +932,21 @@
     if (pageNav) pageNav.classList.add("hidden");
 
     if (sentPreview) sentPreview.textContent = `Your note: "${msg}"`;
+    if (deliveryStatus) deliveryStatus.textContent = "Sending to my phone...";
     if (sentRomanticMsg) sentRomanticMsg.textContent = nextRomanticReply();
     if (messageSentView) messageSentView.classList.remove("hidden");
     replyInput.value = "";
 
     window.scrollTo({ top: 0, behavior: "smooth" });
     spawnBurst(window.innerWidth / 2, window.innerHeight / 3, 22, ["heart", "sparkles", "flower-2", "star"]);
+
+    const ok = await sendUpdate(`Note from ${cfg.herName || "Her"}`, msg);
+    if (deliveryStatus) {
+      deliveryStatus.textContent = ok
+        ? "Delivered straight to my phone!"
+        : "Saved in this tab (connect server or Vercel for phone alerts)";
+    }
+    if (replySendBtn) replySendBtn.disabled = false;
   }
 
   if (replyForm) replyForm.addEventListener("submit", handleSendNote);
