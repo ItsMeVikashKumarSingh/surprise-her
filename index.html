@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Little Surprise for You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=16" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <!-- Floating ambient background icons -->
+  <div class="bg-decorations" aria-hidden="true">
+    <span class="float-shape s1"><i data-lucide="cloud"></i></span>
+    <span class="float-shape s2"><i data-lucide="sparkles"></i></span>
+    <span class="float-shape s3"><i data-lucide="flower-2"></i></span>
+    <span class="float-shape s4"><i data-lucide="heart"></i></span>
+    <span class="float-shape s5"><i data-lucide="star"></i></span>
+    <span class="float-shape s6"><i data-lucide="moon"></i></span>
+  </div>
+
+  <!-- Particle layer for icon bursts -->
+  <div id="particle-layer" aria-hidden="true"></div>
+
+  <!-- Sound Toggle -->
+  <button id="sound-toggle" class="sound-btn" aria-label="Toggle cute sound effects" title="Toggle cute sounds">
+    <i data-lucide="volume-2" class="icon-sm"></i>
+    <span>Sounds On</span>
+  </button>
+
+  <!-- INTRO SCREEN: Interactive Envelope -->
+  <section id="intro-screen" class="intro-screen">
+    <div class="intro-card scrapbook-card">
+      <img src="stickers/tape-1.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-3.webp" alt="" class="corner-sticker intro-stamp" aria-hidden="true" />
+      <div class="mascot-wrap">
+        <img src="stickers/cat-glasses.webp" alt="Cute cat with glasses and bow" class="mascot-sticker" />
+      </div>
+
+      <p class="intro-tag"><i data-lucide="mail" class="icon-xs"></i> Special Delivery</p>
+      <h1 class="intro-title">Hey <span data-bind="herName">Mera Cutu</span>!</h1>
+      <p class="intro-sub">Someone who adores you packed a brand new bundle of surprises inside every time you open this.</p>
+
+      <button id="open-envelope-btn" class="envelope-btn">
+        <i data-lucide="mail-open" class="icon-md"></i>
+        <span>Tap to Open</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- SURPRISE STAGE -->
+  <main id="main-content" class="main-content hidden">
+    <div class="top-bar">
+      <div class="pill-badge">
+        <i data-lucide="heart" class="icon-xs icon-fill-pink"></i>
+        <span>Made with love, All <span data-bind="yourName">Yours</span></span>
+      </div>
+    </div>
+
+    <!-- INTERFACE 1: Virtual Hugs & Flower Bouquet -->
+    <section id="view-hugs-flowers" class="surprise-view card scrapbook-card hidden">
+      <img src="stickers/tape-2.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-2.webp" alt="" class="corner-sticker sticker-top-left" aria-hidden="true" />
+      <img src="stickers/sticker-5.webp" alt="" class="corner-sticker sticker-bottom-right" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="flower-2"></i></span>
+        <h1 data-bind="heroTitle">A Tiny Corner of the Internet Just for You</h1>
+        <p class="hero-sub" data-bind="heroSubtitle">Because my pookie bachha deserves random surprises on completely ordinary days.</p>
+      </div>
+
+      <div class="boop-box">
+        <div class="hero-actions">
+          <button id="hug-btn" class="primary-btn">
+            <span>Send a Virtual Hug</span>
+            <i data-lucide="heart-handshake" class="icon-sm"></i>
+          </button>
+          <button id="flower-btn" class="secondary-btn flower-btn">
+            <span>Send Virtual Flowers</span>
+            <i data-lucide="flower-2" class="icon-sm"></i>
+          </button>
+        </div>
+        <p class="hug-counter">
+          Hugs sent: <strong id="hug-count">0</strong> · Bouquets sent: <strong id="flower-count">0</strong>
+        </p>
+        <div id="hug-animation-box" class="hug-animation-box hidden" aria-live="polite">
+          <div class="hug-visual">
+            <span class="hug-pulse-ring"></span>
+            <i data-lucide="heart-handshake" class="hug-main-icon"></i>
+          </div>
+          <p id="hug-msg" class="hug-msg">Sending the tightest, warmest virtual hug to my mera cutu!</p>
+        </div>
+        <div id="bouquet-box" class="bouquet-box hidden" aria-live="polite">
+          <span class="delivered-tag"><i data-lucide="check-circle-2" class="icon-xs"></i> Delivered to Mera Cutu</span>
+          <div id="bouquet-art" class="bouquet-art"></div>
+          <h3 id="bouquet-title" class="bouquet-title"></h3>
+          <p id="bouquet-msg">A fresh virtual bouquet for my favorite girl!</p>
+          <button id="download-bouquet-btn" type="button" class="secondary-btn mini-btn">
+            <i data-lucide="download" class="icon-xs"></i>
+            <span>Save Bouquet Card</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERFACE 2: The Love Jar -->
+    <section id="view-love-jar" class="surprise-view card jar-section scrapbook-card hidden">
+      <img src="stickers/tape-3.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-6.webp" alt="" class="corner-sticker sticker-top-right-tilt" aria-hidden="true" />
+      <img src="stickers/sticker-4.webp" alt="" class="corner-sticker sticker-bottom-left" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="sparkles"></i></span>
+        <h2>The Jar of Cute Reminders</h2>
+        <p>Tap the jar whenever you need a smile!</p>
+      </div>
+
+      <div class="jar-stage">
+        <button id="jar-btn" class="jar-button" aria-label="Pull a cute note from the jar">
+          <div class="jar-lid"></div>
+          <div class="jar-body">
+            <span class="jar-icons">
+              <i data-lucide="heart" class="icon-sm icon-fill-pink"></i>
+              <i data-lucide="sparkles" class="icon-sm"></i>
+              <i data-lucide="flower-2" class="icon-sm"></i>
+            </span>
+            <span class="jar-label">TAP ME!</span>
+          </div>
+        </button>
+
+        <div id="note-display" class="note-card">
+          <p id="note-text">Tap the jar to pull out your first note!</p>
+        </div>
+        <button id="download-note-btn" type="button" class="secondary-btn mini-btn hidden">
+          <i data-lucide="download" class="icon-xs"></i>
+          <span>Save This Note</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- INTERFACE 3: Secret Long-Distance Vouchers -->
+    <section id="view-vouchers" class="surprise-view card vouchers-section scrapbook-card hidden">
+      <img src="stickers/tape-4.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="ticket"></i></span>
+        <h2>Your Secret Date Vouchers</h2>
+        <p>Tap any card to flip it open and claim it!</p>
+      </div>
+
+      <div id="voucher-grid" class="voucher-grid">
+        <!-- Populated by script.js -->
+      </div>
+    </section>
+
+    <!-- INTERFACE 4: Mood Check-In -->
+    <section id="view-mood" class="surprise-view card mood-section scrapbook-card hidden">
+      <img src="stickers/tape-6.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-3.webp" alt="" class="corner-sticker sticker-top-left" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="smile"></i></span>
+        <h2>How Is Mera Cutu Feeling Right Now?</h2>
+        <p>Pick your current mood for an instant message from me!</p>
+      </div>
+
+      <div id="mood-buttons" class="mood-buttons">
+        <button class="mood-pill" data-mood="sleepy"><i data-lucide="moon" class="icon-xs"></i> Sleepy Bachha</button>
+        <button class="mood-pill" data-mood="miss"><i data-lucide="phone-call" class="icon-xs"></i> Missing Me</button>
+        <button class="mood-pill" data-mood="happy"><i data-lucide="smile" class="icon-xs"></i> Happy Happy</button>
+        <button class="mood-pill" data-mood="attention"><i data-lucide="bell-ring" class="icon-xs"></i> Need Attention</button>
+        <button class="mood-pill" data-mood="overthink"><i data-lucide="heart-handshake" class="icon-xs"></i> Overthinking</button>
+      </div>
+
+      <div id="mood-reply" class="note-card hidden" aria-live="polite">
+        <p id="mood-reply-text"></p>
+      </div>
+    </section>
+
+    <!-- INTERFACE 5: Pop the Love Bubbles -->
+    <section id="view-bubbles" class="surprise-view card bubbles-section scrapbook-card hidden">
+      <img src="stickers/tape-7.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-5.webp" alt="" class="corner-sticker sticker-bottom-right" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="circle-dot"></i></span>
+        <h2>Pop All the Cute Bubbles!</h2>
+        <p id="bubble-progress">Tap every bubble to uncover hidden compliments (0/6)</p>
+      </div>
+
+      <div id="bubble-grid" class="bubble-grid">
+        <!-- Populated by script.js -->
+      </div>
+
+      <div id="bubble-reward" class="yes-celebration hidden">
+        <p>All popped! You officially unlocked 1000x forehead kisses on our next call, mera pyara bachha!</p>
+      </div>
+    </section>
+
+    <!-- INTERFACE 6: Playful Question -->
+    <section id="view-question" class="surprise-view card question-section scrapbook-card hidden">
+      <img src="stickers/tape-5.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-1.webp" alt="" class="corner-sticker sticker-rose" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="heart"></i></span>
+        <h2 data-bind="questionText">Official Question: Will you let me spoil my cutiepie with attention forever?</h2>
+      </div>
+
+      <div id="question-area" class="question-area">
+        <button id="yes-btn" class="primary-btn yes-btn">
+          <span>Yes, obviously!</span>
+          <i data-lucide="heart" class="icon-sm"></i>
+        </button>
+        <button id="no-btn" class="secondary-btn no-btn">No</button>
+      </div>
+
+      <div id="yes-celebration" class="yes-celebration hidden">
+        <p data-bind="yesMessage">YAY!! Best decision ever, mera pookie bachha! Now call me so I can smile at you.</p>
+      </div>
+    </section>
+
+    <!-- INTERFACE 7: Mystery Gift Box -->
+    <section id="view-gift-box" class="surprise-view card gift-section scrapbook-card hidden">
+      <img src="stickers/tape-2.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-2.webp" alt="" class="corner-sticker sticker-top-left" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="gift"></i></span>
+        <h2>Unwrap Your Random Gift!</h2>
+        <p>Tap the gift box to see what I picked for you today!</p>
+      </div>
+      <div class="gift-stage">
+        <button id="gift-btn" type="button" class="gift-box-btn" aria-label="Unwrap a random virtual gift">
+          <i data-lucide="gift" class="gift-lucide-icon"></i>
+          <span class="gift-label">Tap to Unwrap!</span>
+        </button>
+        <div id="gift-result" class="note-card hidden" aria-live="polite">
+          <div class="gift-result-inner">
+            <span class="delivered-tag"><i data-lucide="check-circle-2" class="icon-xs"></i> Added to Your Keepsake Bag</span>
+            <div id="gift-result-icon" class="gift-result-icon"><i data-lucide="star"></i></div>
+            <h3 id="gift-result-title"></h3>
+            <p id="gift-result-desc"></p>
+          </div>
+        </div>
+        <button id="download-gift-btn" type="button" class="secondary-btn mini-btn hidden">
+          <i data-lucide="download" class="icon-xs"></i>
+          <span>Save Gift Card</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- INTERFACE 8: Spin the Date Wheel -->
+    <section id="view-spin-wheel" class="surprise-view card wheel-section scrapbook-card hidden">
+      <img src="stickers/tape-6.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-5.webp" alt="" class="corner-sticker sticker-bottom-right" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="disc-3"></i></span>
+        <h2>Spin Our Tonight's Activity!</h2>
+        <p>Let fate decide what we do together on call tonight!</p>
+      </div>
+      <div class="wheel-stage">
+        <div class="wheel-pointer"><i data-lucide="chevron-down"></i></div>
+        <div id="spin-wheel" class="spin-wheel">
+          <span class="wheel-center"><i data-lucide="heart" class="icon-fill-pink"></i></span>
+        </div>
+        <button id="spin-btn" type="button" class="primary-btn">
+          <span>Spin the Wheel!</span>
+          <i data-lucide="sparkles" class="icon-sm"></i>
+        </button>
+        <div id="wheel-result" class="note-card hidden" aria-live="polite">
+          <p id="wheel-result-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Send a Message Back -->
+    <section id="message-card" class="card message-card hidden">
+      <div class="message-header">
+        <h3><i data-lucide="mail-plus" class="icon-sm"></i> Send a Little Note Back to Me</h3>
+        <p>Tell me anything on your mind, it pings me right away!</p>
+      </div>
+      <form id="reply-form" class="reply-form" onsubmit="return false;">
+        <textarea id="reply-input" rows="2" maxlength="300" placeholder="Write something cute, a craving, or say hi..." required></textarea>
+        <button type="button" id="reply-send-btn" class="primary-btn">
+          <span>Send Note</span>
+          <i data-lucide="send" class="icon-sm"></i>
+        </button>
+      </form>
+    </section>
+
+    <!-- Page Navigation (One Page at a Time) -->
+    <div id="page-nav" class="page-nav hidden">
+      <div class="page-nav-buttons">
+        <button id="prev-page-btn" type="button" class="secondary-btn hidden">
+          <i data-lucide="arrow-left" class="icon-xs"></i>
+          <span>Back</span>
+        </button>
+        <button id="next-page-btn" type="button" class="primary-btn" disabled>
+          <span>Next</span>
+          <i data-lucide="arrow-right" class="icon-xs"></i>
+        </button>
+      </div>
+      <p id="page-lock-hint" class="page-lock-hint">Complete this surprise to unlock Next</p>
+    </div>
+
+    <!-- Dedicated Message Sent Page -->
+    <section id="view-message-sent" class="card message-sent-view scrapbook-card hidden" aria-live="polite">
+      <img src="stickers/tape-1.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-4.webp" alt="" class="corner-sticker sticker-top-left" aria-hidden="true" />
+      <img src="stickers/sticker-1.webp" alt="" class="corner-sticker sticker-rose" aria-hidden="true" />
+      <div class="sent-icon"><i data-lucide="heart" class="icon-lg icon-fill-pink"></i></div>
+      <h2>Message Sent Straight to My Heart!</h2>
+      <p id="sent-preview" class="sent-preview"></p>
+      <div class="note-card sent-romantic-box">
+        <p id="sent-romantic-msg">I miss you so much too, mera cutu! Sending you 1000x forehead &amp; cheek kisses right through the screen.</p>
+      </div>
+      <button id="send-another-btn" type="button" class="secondary-btn sent-back-btn">
+        <i data-lucide="pen-line" class="icon-xs"></i>
+        <span>Write Another Note</span>
+      </button>
+    </section>
+
+    <footer class="footer">
+      <p>Made with way too much affection for <strong data-bind="herName">Mera Cutu</strong></p>
+      <p class="revisit-hint">Refresh or revisit anytime for a new surprise</p>
+    </footer>
+  </main>
+
+  <script src="config.js?v=16"></script>
+  <script src="script.js?v=16"></script>
+</body>
+</html>

@@ -1,0 +1,871 @@
+(() => {
+  const cfg = window.SURPRISE_CONFIG || {};
+
+  // Bind simple text fields from config.js
+  document.querySelectorAll("[data-bind]").forEach((el) => {
+    const key = el.getAttribute("data-bind");
+    if (cfg[key]) el.textContent = cfg[key];
+  });
+
+  // Cute synthesized Web Audio sounds (zero external assets needed)
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function playTone(freq, duration = 0.12, type = "sine", delay = 0) {
+    if (!soundEnabled) return;
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const startTime = audioCtx.currentTime + delay;
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(0.001, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.14, startTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration);
+    } catch {
+      // Ignore audio errors if blocked by browser
+    }
+  }
+
+  function playChime() {
+    playTone(523.25, 0.14, "triangle", 0);
+    playTone(659.25, 0.14, "triangle", 0.08);
+    playTone(783.99, 0.22, "triangle", 0.16);
+  }
+
+  function playPop() {
+    playTone(620, 0.09, "sine", 0);
+    playTone(880, 0.1, "sine", 0.05);
+  }
+
+  // Initialize Lucide SVG icons safely
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  }
+  refreshIcons();
+
+  // Sound toggle button
+  const soundBtn = document.getElementById("sound-toggle");
+  soundBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.innerHTML = soundEnabled
+      ? `<i data-lucide="volume-2" class="icon-sm"></i><span>Sounds On</span>`
+      : `<i data-lucide="volume-x" class="icon-sm"></i><span>Muted</span>`;
+    refreshIcons();
+    if (soundEnabled) playPop();
+  });
+
+  // Particle burst helper (uses crisp SVG heart/sparkle/flower icons)
+  const particleLayer = document.getElementById("particle-layer");
+  const particleIcons = ["heart", "sparkles", "flower-2", "star"];
+
+  function spawnBurst(x, y, count = 12, customIcons = null) {
+    const pool = customIcons || particleIcons;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement("span");
+      p.className = "particle";
+      const iconName = pool[Math.floor(Math.random() * pool.length)];
+      p.innerHTML = `<i data-lucide="${iconName}" class="icon-sm icon-fill-pink"></i>`;
+
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const dist = 45 + Math.random() * 85;
+      const tx = `${Math.cos(angle) * dist}px`;
+      const ty = `${Math.sin(angle) * dist - 20}px`;
+      const rot = `${Math.floor(Math.random() * 90 - 45)}deg`;
+
+      p.style.left = `${x}px`;
+      p.style.top = `${y}px`;
+      p.style.setProperty("--tx", tx);
+      p.style.setProperty("--ty", ty);
+      p.style.setProperty("--rot", rot);
+
+      particleLayer.appendChild(p);
+      setTimeout(() => p.remove(), 1000);
+    }
+    refreshIcons();
+  }
+
+  // Safe localStorage helpers (never throw in restricted/private contexts)
+  function storageGet(key, fallback = null) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function storageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  // ============================================================
+  // LIVE NOTIFICATION HELPER (/api/notify -> ntfy.sh/cutu, or Discord)
+  // ============================================================
+  function sendUpdate(title, message) {
+    const notify = cfg.notify || {};
+    const discordUrl = (notify.discordWebhookUrl || "").trim();
+
+    if (window.location.protocol.startsWith("http")) {
+      fetch("/api/notify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, message })
+      }).catch(() => {});
+    }
+
+    if (discordUrl) {
+      fetch(discordUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: `**${title}**\n${message}` })
+      }).catch(() => {});
+    }
+  }
+
+  // ============================================================
+  // DOWNLOADABLE PNG KEEPSAKE GENERATOR (Client-side Canvas)
+  // ============================================================
+  function downloadKeepsakeCard(headerText, mainText, subText, filename) {
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 800;
+      canvas.height = 500;
+      const ctx = canvas.getContext("2d");
+
+      // Soft cream-blush background
+      const grad = ctx.createLinearGradient(0, 0, 800, 500);
+      grad.addColorStop(0, "#fff0f5");
+      grad.addColorStop(1, "#fff8f3");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 800, 500);
+
+      // Cute card border
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#3d2c2e";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.roundRect(40, 40, 720, 420, 32);
+      ctx.fill();
+      ctx.stroke();
+
+      // Header pill
+      ctx.fillStyle = "#ff6b8b";
+      ctx.font = "bold 30px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(headerText, 400, 120);
+
+      // Word-wrapped main text
+      ctx.fillStyle = "#3d2c2e";
+      ctx.font = "bold 28px sans-serif";
+      const words = mainText.split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > 620) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+
+      let y = 210 - (lines.length - 1) * 18;
+      for (const l of lines.slice(0, 5)) {
+        ctx.fillText(l, 400, y);
+        y += 42;
+      }
+
+      // Footer text
+      ctx.fillStyle = "#7a5c61";
+      ctx.font = "600 20px sans-serif";
+      ctx.fillText(subText, 400, 405);
+
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch {
+      // Ignore canvas errors if unsupported
+    }
+  }
+
+  // ============================================================
+  // ROTATING SURPRISE PACKAGE (Random bundle of 3 on every open)
+  // ============================================================
+  const VIEW_IDS = [
+    "view-hugs-flowers",
+    "view-love-jar",
+    "view-vouchers",
+    "view-mood",
+    "view-bubbles",
+    "view-question",
+    "view-gift-box",
+    "view-spin-wheel"
+  ];
+  const PACKAGE_SIZE = 3;
+  const QUEUE_KEY = "gf_surprise_queue_v2";
+  const LAST_KEY = "gf_surprise_last_v2";
+
+  function getPackageViewIds() {
+    let queue = [];
+    let lastLead = null;
+    try {
+      queue = JSON.parse(storageGet(QUEUE_KEY, "[]"));
+      lastLead = storageGet(LAST_KEY, null);
+    } catch {
+      queue = [];
+    }
+
+    const picked = [];
+    while (picked.length < PACKAGE_SIZE) {
+      if (!Array.isArray(queue) || queue.length === 0) {
+        queue = [...VIEW_IDS].sort(() => Math.random() - 0.5);
+        if (picked.length === 0 && queue.length > 1 && queue[queue.length - 1] === lastLead) {
+          const swap = queue[0];
+          queue[0] = queue[queue.length - 1];
+          queue[queue.length - 1] = swap;
+        }
+      }
+      const nextId = queue.pop();
+      if (!picked.includes(nextId)) {
+        picked.push(nextId);
+      }
+    }
+
+    storageSet(QUEUE_KEY, JSON.stringify(queue));
+    storageSet(LAST_KEY, picked[0]);
+    return picked;
+  }
+
+  const introScreen = document.getElementById("intro-screen");
+  const mainContent = document.getElementById("main-content");
+  const openBtn = document.getElementById("open-envelope-btn");
+  const pageNav = document.getElementById("page-nav");
+  const prevPageBtn = document.getElementById("prev-page-btn");
+  const nextPageBtn = document.getElementById("next-page-btn");
+  const pageLockHint = document.getElementById("page-lock-hint");
+  const messageCardEl = document.getElementById("message-card");
+
+  let pageFlow = [];
+  let currentPageIdx = 0;
+  const completedPages = new Set();
+
+  function updateNavState() {
+    const activeId = pageFlow[currentPageIdx];
+    const hasPrev = currentPageIdx > 0;
+    const hasNext = currentPageIdx < pageFlow.length - 1;
+    const isCompleted = activeId === "message-card" || completedPages.has(activeId);
+
+    if (pageNav) pageNav.classList.toggle("hidden", !hasPrev && !hasNext);
+    if (prevPageBtn) prevPageBtn.classList.toggle("hidden", !hasPrev);
+    if (nextPageBtn) {
+      nextPageBtn.classList.toggle("hidden", !hasNext);
+      nextPageBtn.disabled = !isCompleted;
+    }
+    if (pageLockHint) {
+      pageLockHint.classList.toggle("hidden", !hasNext || isCompleted);
+    }
+  }
+
+  function markPageComplete(pageId) {
+    if (!completedPages.has(pageId)) {
+      completedPages.add(pageId);
+      updateNavState();
+    }
+  }
+
+  function showPageById(pageId) {
+    [...VIEW_IDS, "message-card"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", id !== pageId);
+    });
+    updateNavState();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  openBtn.addEventListener("click", () => {
+    playChime();
+    const rect = openBtn.getBoundingClientRect();
+    spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+
+    // Build a multi-page flow: 3 random interactive pages + the Send Note page at the end
+    pageFlow = [...getPackageViewIds(), "message-card"];
+    currentPageIdx = 0;
+    showPageById(pageFlow[currentPageIdx]);
+
+    introScreen.classList.add("fade-out");
+    setTimeout(() => {
+      introScreen.classList.add("hidden");
+      mainContent.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 360);
+  });
+
+  if (prevPageBtn) {
+    prevPageBtn.addEventListener("click", () => {
+      if (currentPageIdx > 0) {
+        currentPageIdx -= 1;
+        playPop();
+        showPageById(pageFlow[currentPageIdx]);
+      }
+    });
+  }
+
+  if (nextPageBtn) {
+    nextPageBtn.addEventListener("click", () => {
+      const activeId = pageFlow[currentPageIdx];
+      if (!completedPages.has(activeId)) return;
+      if (currentPageIdx < pageFlow.length - 1) {
+        currentPageIdx += 1;
+        playPop();
+        showPageById(pageFlow[currentPageIdx]);
+      }
+    });
+  }
+
+  // ============================================================
+  // INTERFACE 1: Virtual Hug & Virtual Bouquet
+  // ============================================================
+  const HUG_KEY = "gf_surprise_hugs_v1";
+  const FLOWER_KEY = "gf_surprise_flowers_v1";
+  let hugs = Number(storageGet(HUG_KEY, "0")) || 0;
+  let flowers = Number(storageGet(FLOWER_KEY, "0")) || 0;
+
+  const hugBtn = document.getElementById("hug-btn");
+  const hugCount = document.getElementById("hug-count");
+  const hugAnimBox = document.getElementById("hug-animation-box");
+  const hugMsg = document.getElementById("hug-msg");
+  if (hugCount) hugCount.textContent = hugs;
+
+  const hugMessages = [
+    "Sending the tightest, warmest virtual hug to my mera cutu!",
+    "Wrapping my arms around my pookie bachha right now!",
+    "A big cozy squeeze for my kuchupuchu across the miles!",
+    "Holding my pyara bachha close and never letting go!",
+    "Warmest hug delivery straight to my cutiepie!",
+    "Squeezing my sonu tight until all your stress melts away!"
+  ];
+
+  if (hugBtn) {
+    hugBtn.addEventListener("click", (e) => {
+      hugs += 1;
+      if (hugCount) hugCount.textContent = hugs;
+      storageSet(HUG_KEY, String(hugs));
+      if (hugMsg) hugMsg.textContent = hugMessages[(hugs - 1) % hugMessages.length];
+      if (hugAnimBox) {
+        hugAnimBox.classList.remove("hidden");
+        hugAnimBox.style.animation = "none";
+        void hugAnimBox.offsetWidth;
+        hugAnimBox.style.animation = "";
+      }
+      playPop();
+      spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 12);
+      markPageComplete("view-hugs-flowers");
+      sendUpdate("Virtual Hug!", `${cfg.herName || "She"} sent you a virtual hug! Hugs: ${hugs} | Bouquets: ${flowers}`);
+    });
+  }
+
+  const flowerBtn = document.getElementById("flower-btn");
+  const flowerCount = document.getElementById("flower-count");
+  if (flowerCount) flowerCount.textContent = flowers;
+  const bouquetBox = document.getElementById("bouquet-box");
+  const bouquetArt = document.getElementById("bouquet-art");
+  const bouquetTitle = document.getElementById("bouquet-title");
+  const bouquetMsg = document.getElementById("bouquet-msg");
+  const flowerIcons = ["flower-2", "flower", "sparkles", "heart"];
+
+  // 22 Distinct Random Flower Bouquets (8 custom illustrated bouquets + 3 botanical stickers)
+  const BOUQUETS = [
+    { name: "Blush Pink Roses", img: "bouquets/pink-roses.jpg", msg: "Soft pink roses picked just for my mera cutu!" },
+    { name: "Lavender Dream", img: "bouquets/lavender-chamomile.jpg", msg: "Calming lavender stems for my sleepy pyara bachha!" },
+    { name: "Sunbeam Tulips", img: "bouquets/tulips-daisy.jpg", msg: "Bright golden tulips because you're my sunshine, sonu!" },
+    { name: "Velvet Red Roses", img: "bouquets/red-peony.jpg", msg: "Classic red roses for the girl who has my whole heart!" },
+    { name: "Honeycomb Sunflowers", img: "bouquets/sunflowers.jpg", msg: "Big happy sunflowers to make you happy happy happy!" },
+    { name: "Cherry Blossom Bundle", img: "bouquets/cherry-blossom.jpg", msg: "Soft sakura petals floating straight to my kuchupuchu!" },
+    { name: "Cotton Candy Hydrangeas", img: "bouquets/hydrangea-pastel.jpg", msg: "Fluffy pastel hydrangeas for my betu!" },
+    { name: "White Lily Elegance", img: "bouquets/white-lilies.jpg", msg: "Pure white lilies for the purest heart I know!" },
+    { name: "Pressed Garden Rose", img: "stickers/sticker-1.webp", msg: "A timeless pressed rose to keep forever, babu!" },
+    { name: "Wildflower Postage Bouquet", img: "stickers/sticker-3.webp", msg: "Sent across the miles like a little love letter for my pookie bachha!" },
+    { name: "Dried Lavender Sprig", img: "stickers/sticker-6.webp", msg: "Sweet lavender scent for your cozy nights, mera cutu!" },
+    { name: "Strawberry Daisy Mix", img: "bouquets/tulips-daisy.jpg", msg: "Sweet daisies and bright blooms for my cutiepie!" },
+    { name: "Midnight Peony Wrap", img: "bouquets/red-peony.jpg", msg: "Lush peonies wrapped in blush paper for my bachha!" },
+    { name: "Buttercup & Chamomile", img: "bouquets/lavender-chamomile.jpg", msg: "Cozy chamomile blooms for your late-night call!" },
+    { name: "Sky Blue Hydrangeas", img: "bouquets/hydrangea-pastel.jpg", msg: "Dreamy sky-blue blooms so you never forget how much I adore you!" },
+    { name: "Sakura & Baby's Breath", img: "bouquets/cherry-blossom.jpg", msg: "Delicate pink blossoms tied with love for mera cutu!" },
+    { name: "Golden Hour Sunflowers", img: "bouquets/sunflowers.jpg", msg: "Warm golden glow to brighten my cutiepie's day!" },
+    { name: "Eucalyptus & Lilies", img: "bouquets/white-lilies.jpg", msg: "Fresh sage leaves and lilies wrapped up for my sonu!" },
+    { name: "Rose Quartz Bouquet", img: "bouquets/pink-roses.jpg", msg: "Soft pastel petals for my pookie bachha!" },
+    { name: "Mint & Tulip Bunch", img: "bouquets/tulips-daisy.jpg", msg: "Fresh mint-wrapped tulips for my favorite smile!" },
+    { name: "Berry & Peony Bouquet", img: "bouquets/red-peony.jpg", msg: "Deep berry blooms wrapped up for my babu!" },
+    { name: "Starlight Lilac Wrap", img: "bouquets/lavender-chamomile.jpg", msg: "Dreamy lilac wildflowers for my one-in-a-million girl!" }
+  ];
+  let bouquetQueue = [];
+  let currentBouquet = BOUQUETS[0];
+
+  function buildBouquetHtml(b) {
+    return `<img src="${b.img}" alt="${b.name}" />`;
+  }
+
+  if (flowerBtn) {
+    flowerBtn.addEventListener("click", (e) => {
+      flowers += 1;
+      if (flowerCount) flowerCount.textContent = flowers;
+      storageSet(FLOWER_KEY, String(flowers));
+
+      if (bouquetQueue.length === 0) {
+        bouquetQueue = [...BOUQUETS].sort(() => Math.random() - 0.5);
+      }
+      currentBouquet = bouquetQueue.pop();
+
+      if (bouquetArt) bouquetArt.innerHTML = buildBouquetHtml(currentBouquet);
+      if (bouquetTitle) bouquetTitle.textContent = currentBouquet.name;
+      if (bouquetMsg) bouquetMsg.textContent = currentBouquet.msg;
+      if (bouquetBox) {
+        bouquetBox.classList.remove("hidden");
+        bouquetBox.style.animation = "none";
+        void bouquetBox.offsetWidth;
+        bouquetBox.style.animation = "";
+      }
+      playChime();
+      spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 14, flowerIcons);
+      markPageComplete("view-hugs-flowers");
+      sendUpdate("Virtual Bouquet!", `${cfg.herName || "She"} picked ${currentBouquet.name}! Bouquets: ${flowers} | Hugs: ${hugs}`);
+    });
+  }
+
+  const downloadBouquetBtn = document.getElementById("download-bouquet-btn");
+  if (downloadBouquetBtn) {
+    downloadBouquetBtn.addEventListener("click", () => {
+      playPop();
+      downloadKeepsakeCard(
+        `Bouquet: ${currentBouquet.name}`,
+        currentBouquet.msg,
+        `Hugs: ${hugs} | Bouquets: ${flowers} | Made with love`,
+        "for-mera-cutu-bouquet.png"
+      );
+    });
+  }
+
+  // ============================================================
+  // INTERFACE 2: Love Jar (non-repeating shuffle)
+  // ============================================================
+  const notes = Array.isArray(cfg.loveNotes) && cfg.loveNotes.length
+    ? [...cfg.loveNotes]
+    : ["You're my favorite person ever 💖"];
+  let noteQueue = [];
+
+  const jarBtn = document.getElementById("jar-btn");
+  const noteCard = document.getElementById("note-display");
+  const noteText = document.getElementById("note-text");
+  const downloadNoteBtn = document.getElementById("download-note-btn");
+  let currentNote = "";
+
+  function nextNote() {
+    if (noteQueue.length === 0) {
+      noteQueue = [...notes].sort(() => Math.random() - 0.5);
+    }
+    return noteQueue.pop();
+  }
+
+  if (jarBtn) {
+    jarBtn.addEventListener("click", () => {
+      playPop();
+      currentNote = nextNote();
+      noteText.textContent = `"${currentNote}"`;
+      noteCard.classList.remove("pop");
+      void noteCard.offsetWidth;
+      noteCard.classList.add("pop");
+      if (downloadNoteBtn) downloadNoteBtn.classList.remove("hidden");
+
+      const rect = jarBtn.getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + 30, 12);
+      markPageComplete("view-love-jar");
+      sendUpdate("Love Jar Note Pulled!", `${cfg.herName || "She"} pulled: "${currentNote}"`);
+    });
+  }
+
+  if (downloadNoteBtn) {
+    downloadNoteBtn.addEventListener("click", () => {
+      if (!currentNote) return;
+      playPop();
+      downloadKeepsakeCard(
+        "🫙 Cute Reminder for Mera Cutu",
+        `"${currentNote}"`,
+        "Saved from your Jar of Cute Reminders 💖",
+        "for-mera-cutu-note.png"
+      );
+    });
+  }
+
+  // ============================================================
+  // INTERFACE 3: Long-Distance Date Vouchers
+  // ============================================================
+  const voucherGrid = document.getElementById("voucher-grid");
+  const vouchers = Array.isArray(cfg.vouchers) ? cfg.vouchers : [];
+
+  vouchers.forEach((v) => {
+    const card = document.createElement("div");
+    card.className = "voucher-card";
+    card.setAttribute("role", "button");
+    card.setAttribute("tabindex", "0");
+
+    card.innerHTML = `
+      <div class="voucher-inner">
+        <div class="voucher-face voucher-front">
+          <span class="voucher-icon"><i data-lucide="${v.icon || "ticket"}"></i></span>
+          <h3>${v.title}</h3>
+          <span class="voucher-tap-hint">Tap to open</span>
+        </div>
+        <div class="voucher-face voucher-back">
+          <span class="voucher-claimed">Unlocked</span>
+          <p>${v.detail}</p>
+        </div>
+      </div>
+    `;
+
+    const toggleFlip = () => {
+      card.classList.toggle("flipped");
+      playPop();
+      if (card.classList.contains("flipped")) {
+        const rect = card.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 10);
+        markPageComplete("view-vouchers");
+        sendUpdate("Voucher Claimed!", `${cfg.herName || "She"} flipped open: ${v.title}`);
+      }
+    };
+
+    card.addEventListener("click", toggleFlip);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleFlip();
+      }
+    });
+
+    voucherGrid.appendChild(card);
+  });
+
+  // ============================================================
+  // INTERFACE 4: Mood Check-In
+  // ============================================================
+  const moodReplies = {
+    sleepy: "Go get cozy under your blanket, mera pyara bachha! Call me and fall asleep on call while I talk softly to you.",
+    miss: "I miss my kuchupuchu too, SO much! Drop everything and hit call right now, I'm waiting.",
+    happy: "HAPPY HAPPY HAPPY! Seeing my cutiepie happy literally makes my whole week!",
+    attention: "100% of my attention is officially yours right now, sonu! Tell me everything going on in your day.",
+    overthink: "Hey babu, take a deep breath for me. You're safe, you're loved, and I'm not going anywhere. Call me anytime."
+  };
+
+  const moodButtons = document.querySelectorAll(".mood-pill");
+  const moodReply = document.getElementById("mood-reply");
+  const moodReplyText = document.getElementById("mood-reply-text");
+
+  moodButtons.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      moodButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const key = btn.getAttribute("data-mood");
+      moodReplyText.textContent = moodReplies[key] || moodReplies.happy;
+      moodReply.classList.remove("hidden", "pop");
+      void moodReply.offsetWidth;
+      moodReply.classList.add("pop");
+      playChime();
+      spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 12);
+      markPageComplete("view-mood");
+      sendUpdate("Mood Check-In", `${cfg.herName || "She"} picked mood: ${btn.textContent.trim()}`);
+    });
+  });
+
+  // ============================================================
+  // INTERFACE 5: Pop the Love Bubbles
+  // ============================================================
+  const bubbleCompliments = [
+    "You're the cutest human alive, mera cutu.",
+    "Your smile fixes my worst days.",
+    "10/10 prettiest eyes ever, cutiepie.",
+    "Even when you're quiet, I love listening to every little thing you say, sonu.",
+    "My favorite pookie bachha forever.",
+    "So proud of you every single day, betu."
+  ];
+
+  const bubbleGrid = document.getElementById("bubble-grid");
+  const bubbleProgress = document.getElementById("bubble-progress");
+  const bubbleReward = document.getElementById("bubble-reward");
+  let poppedCount = 0;
+
+  bubbleCompliments.forEach((text) => {
+    const bubble = document.createElement("button");
+    bubble.className = "love-bubble";
+    bubble.innerHTML = `<span class="bubble-icon"><i data-lucide="sparkles"></i></span><span>Pop me!</span>`;
+
+    bubble.addEventListener("click", (e) => {
+      if (bubble.classList.contains("popped")) return;
+      bubble.classList.add("popped");
+      bubble.textContent = text;
+      poppedCount += 1;
+      bubbleProgress.textContent = `Tap every bubble to uncover hidden compliments (${poppedCount}/${bubbleCompliments.length})`;
+      playPop();
+      spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 10);
+
+      if (poppedCount === bubbleCompliments.length) {
+        bubbleReward.classList.remove("hidden");
+        playChime();
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 24);
+        markPageComplete("view-bubbles");
+        sendUpdate("All 6 Bubbles Popped!", `${cfg.herName || "She"} popped all bubbles and unlocked: 1000x forehead kisses on our next call!`);
+      }
+    });
+
+    bubbleGrid.appendChild(bubble);
+  });
+
+  // ============================================================
+  // INTERFACE 6: Playful "No" Button Dodge + "Yes" Celebration
+  // ============================================================
+  const yesBtn = document.getElementById("yes-btn");
+  const noBtn = document.getElementById("no-btn");
+  const questionArea = document.getElementById("question-area");
+  const yesCelebration = document.getElementById("yes-celebration");
+
+  let dodgeCount = 0;
+  const noLabels = ["Nice try 😜", "Nope!", "Too slow 💨", "Catch me!", "Okay fine... YES 💖"];
+
+  function dodgeNoButton() {
+    dodgeCount += 1;
+    playTone(420, 0.08, "sine", 0);
+
+    if (dodgeCount >= 5) {
+      noBtn.textContent = noLabels[4];
+      noBtn.style.transform = "translate(0, 0)";
+      noBtn.classList.remove("secondary-btn");
+      noBtn.classList.add("primary-btn");
+      noBtn.onclick = celebrateYes;
+      return;
+    }
+
+    noBtn.textContent = noLabels[Math.min(dodgeCount - 1, noLabels.length - 2)];
+    const xOffset = (Math.random() - 0.5) * 180;
+    const yOffset = (Math.random() - 0.5) * 80;
+    noBtn.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+  }
+
+  function celebrateYes() {
+    playChime();
+    questionArea.classList.add("hidden");
+    yesCelebration.classList.remove("hidden");
+
+    const rect = yesCelebration.getBoundingClientRect();
+    spawnBurst(rect.left + rect.width / 2, rect.top + 20, 24);
+    markPageComplete("view-question");
+    sendUpdate("She Said YES!", `${cfg.herName || "She"} clicked YES on the official question!`);
+  }
+
+  noBtn.addEventListener("mouseenter", dodgeNoButton);
+  noBtn.addEventListener("click", dodgeNoButton);
+  yesBtn.addEventListener("click", celebrateYes);
+
+  // ============================================================
+  // INTERFACE 7: Mystery Gift Box
+  // ============================================================
+  const virtualGifts = [
+    { icon: "star", title: "A Star Named After Mera Cutu", desc: "Every time you look at the night sky, remember one star is officially yours." },
+    { icon: "headphones", title: "Cozy Rainy-Day Playlist", desc: "Tell me your favorite vibe and I'll make a playlist just for our late-night calls." },
+    { icon: "heart", title: "100x Forehead Kisses", desc: "Zero expiration date, redeemable on every single video call." },
+    { icon: "film", title: "Double Feature Movie Night", desc: "Two movies back-to-back, you pick both, and I stay on call the whole time." },
+    { icon: "moon", title: "Sleep-on-Call VIP Pass", desc: "I stay on call softly talking until my pyara bachha falls fast asleep." },
+    { icon: "mic", title: "Secret Voice Note Ramble", desc: "A long voice note telling you 10 reasons why you're my favorite human." },
+    { icon: "flower-2", title: "Infinite Digital Garden", desc: "Virtual flowers that never wilt, just for my cutiepie." },
+    { icon: "sparkles", title: "Pocket Full of Comfort", desc: "Whenever you feel low, open this and remember I'm always in your corner." }
+  ];
+  let giftQueue = [];
+  let currentGift = null;
+
+  const giftBtn = document.getElementById("gift-btn");
+  const giftResult = document.getElementById("gift-result");
+  const giftResultIcon = document.getElementById("gift-result-icon");
+  const giftResultTitle = document.getElementById("gift-result-title");
+  const giftResultDesc = document.getElementById("gift-result-desc");
+  const downloadGiftBtn = document.getElementById("download-gift-btn");
+
+  if (giftBtn) {
+    giftBtn.addEventListener("click", (e) => {
+      if (giftQueue.length === 0) {
+        giftQueue = [...virtualGifts].sort(() => Math.random() - 0.5);
+      }
+      currentGift = giftQueue.pop();
+      if (giftResultIcon) giftResultIcon.innerHTML = `<i data-lucide="${currentGift.icon}"></i>`;
+      if (giftResultTitle) giftResultTitle.textContent = currentGift.title;
+      if (giftResultDesc) giftResultDesc.textContent = currentGift.desc;
+      if (giftResult) {
+        giftResult.classList.remove("hidden", "pop");
+        void giftResult.offsetWidth;
+        giftResult.classList.add("pop");
+      }
+      if (downloadGiftBtn) downloadGiftBtn.classList.remove("hidden");
+      refreshIcons();
+      playChime();
+      spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 16);
+      markPageComplete("view-gift-box");
+      sendUpdate("Virtual Gift Unwrapped!", `${cfg.herName || "She"} unwrapped: ${currentGift.title}`);
+    });
+  }
+
+  if (downloadGiftBtn) {
+    downloadGiftBtn.addEventListener("click", () => {
+      if (!currentGift) return;
+      playPop();
+      downloadKeepsakeCard(
+        currentGift.title,
+        currentGift.desc,
+        "Unwrapped for Mera Cutu",
+        "for-mera-cutu-gift.png"
+      );
+    });
+  }
+
+  // ============================================================
+  // INTERFACE 8: Spin the Date Wheel
+  // ============================================================
+  const wheelActivities = [
+    "Watch a cozy rom-com together on call!",
+    "Tell me 3 random things from your day while I listen!",
+    "Fall asleep on call together tonight!",
+    "Swap 3 favorite songs and listen together!",
+    "10 minutes of nonstop cute compliments!",
+    "Play 20 Questions on video call!"
+  ];
+  const spinWheel = document.getElementById("spin-wheel");
+  const spinBtn = document.getElementById("spin-btn");
+  const wheelResult = document.getElementById("wheel-result");
+  const wheelResultText = document.getElementById("wheel-result-text");
+  let wheelDeg = 0;
+
+  if (spinBtn && spinWheel) {
+    spinBtn.addEventListener("click", () => {
+      const sliceIndex = Math.floor(Math.random() * wheelActivities.length);
+      const extraSpin = 1080 + sliceIndex * 60 + Math.floor(Math.random() * 40);
+      wheelDeg += extraSpin;
+      spinWheel.style.transform = `rotate(${wheelDeg}deg)`;
+      spinBtn.disabled = true;
+      playPop();
+
+      setTimeout(() => {
+        const picked = wheelActivities[sliceIndex];
+        if (wheelResultText) wheelResultText.textContent = picked;
+        if (wheelResult) {
+          wheelResult.classList.remove("hidden", "pop");
+          void wheelResult.offsetWidth;
+          wheelResult.classList.add("pop");
+        }
+        playChime();
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 16);
+        spinBtn.disabled = false;
+        markPageComplete("view-spin-wheel");
+        sendUpdate("Date Wheel Spin!", `${cfg.herName || "She"} spun: ${picked}`);
+      }, 3000);
+    });
+  }
+
+  // ============================================================
+  // SEND A MESSAGE BACK TO ME -> DEDICATED MESSAGE SENT PAGE
+  // ============================================================
+  const replyForm = document.getElementById("reply-form");
+  const replySendBtn = document.getElementById("reply-send-btn");
+  const replyInput = document.getElementById("reply-input");
+  const messageCard = document.getElementById("message-card");
+  const messageSentView = document.getElementById("view-message-sent");
+  const sentPreview = document.getElementById("sent-preview");
+  const sentRomanticMsg = document.getElementById("sent-romantic-msg");
+  const sendAnotherBtn = document.getElementById("send-another-btn");
+
+  const romanticReplies = [
+    "I miss you so much too, mera cutu! Sending you 1000x forehead and cheek kisses right through the screen.",
+    "Aww my pookie bachha! I'm smiling so big right now, missing you a lot and sending a tight hug and forehead kiss.",
+    "Got your note, kuchupuchu! Counting down until our next call, missing you tons and sending sweet cheek kisses.",
+    "My pyara bachha is the sweetest! Sending forehead kisses, hand kisses, and all my love to you right now.",
+    "Read this with the biggest smile on my face, sonu! I miss you endlessly, come hug me on call soon.",
+    "You have no idea how much I needed a note from my cutiepie today! Sending gentle cheek kisses and warm hugs.",
+    "Mera bachha is literally the cutest! Missing you a little extra right now, sending a soft forehead kiss.",
+    "Every single word from my babu makes my heart melt! Missing you so much, call me whenever you're free.",
+    "Just saved this note in my heart forever, betu! Sending you soft hand kisses and a million hugs.",
+    "Ugh I miss my kuchupuchu's voice so much! Sending a huge forehead kiss right to you.",
+    "You always know how to make me happy happy happy, mera cutu! Missing you tons and sending cheek kisses.",
+    "Distance is so unfair because I just want to give my pyara bachha a real forehead kiss right now.",
+    "Thank you for writing to me, sonu! You're my whole world, missing you like crazy and sending warm hugs.",
+    "My pookie bachha deserves all the love and forehead kisses in the universe! Missing you so much.",
+    "Got your cute message, babu! Smiling like an idiot over here, sending sweet cheek kisses and counting the hours till we talk."
+  ];
+  let replyQueue = [];
+  let activeViewsBeforeSend = [];
+
+  function nextRomanticReply() {
+    if (replyQueue.length === 0) {
+      replyQueue = [...romanticReplies].sort(() => Math.random() - 0.5);
+    }
+    return replyQueue.pop();
+  }
+
+  function handleSendNote(e) {
+    if (e) e.preventDefault();
+    if (!replyInput) return;
+    const msg = replyInput.value.trim();
+    if (!msg) {
+      replyInput.focus();
+      return;
+    }
+
+    sendUpdate(`💌 Note from ${cfg.herName || "Her"}`, msg);
+    playChime();
+
+    // Remember which surprise views were open, then switch to the dedicated Message Sent page
+    activeViewsBeforeSend = VIEW_IDS.filter((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains("hidden");
+    });
+
+    activeViewsBeforeSend.forEach((id) => {
+      document.getElementById(id).classList.add("hidden");
+    });
+    if (messageCardEl) messageCardEl.classList.add("hidden");
+    if (pageNav) pageNav.classList.add("hidden");
+
+    if (sentPreview) sentPreview.textContent = `Your note: "${msg}"`;
+    if (sentRomanticMsg) sentRomanticMsg.textContent = nextRomanticReply();
+    if (messageSentView) messageSentView.classList.remove("hidden");
+    replyInput.value = "";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    spawnBurst(window.innerWidth / 2, window.innerHeight / 3, 22, ["heart", "sparkles", "flower-2", "star"]);
+  }
+
+  if (replyForm) replyForm.addEventListener("submit", handleSendNote);
+  if (replySendBtn) replySendBtn.addEventListener("click", handleSendNote);
+
+  sendAnotherBtn.addEventListener("click", () => {
+    playPop();
+    messageSentView.classList.add("hidden");
+    showPageById("message-card");
+  });
+  refreshIcons();
+})();
