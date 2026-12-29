@@ -87,11 +87,30 @@ h1, h2, h3, .intro-title, .envelope-btn, .primary-btn, .secondary-btn {
 .pill-badge,
 .mood-pill,
 .secondary-btn,
+.primary-btn,
+.envelope-btn,
+.delivered-tag,
+.keepsake-bag-title,
 .message-header h3 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
+  line-height: 1.1;
+}
+
+.sound-btn svg,
+.intro-tag svg,
+.pill-badge svg,
+.mood-pill svg,
+.secondary-btn svg,
+.primary-btn svg,
+.envelope-btn svg,
+.delivered-tag svg,
+.keepsake-bag-title svg,
+.message-header h3 svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .bouquet-icons {
