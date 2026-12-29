@@ -1107,8 +1107,10 @@
 
   const asciiTitleEl = document.getElementById("ascii-title");
   const asciiCaptionEl = document.getElementById("ascii-caption");
+  const asciiStageEl = document.getElementById("ascii-stage");
   const asciiCanvasEl = document.getElementById("ascii-canvas");
   const asciiNextBtn = document.getElementById("ascii-next-btn");
+  const asciiFullscreenBtn = document.getElementById("ascii-fullscreen-btn");
 
   function startRandomAsciiScene(fromButton = false) {
     if (!asciiScenes.length || !asciiCanvasEl) return;
@@ -1143,6 +1145,17 @@
 
   if (asciiNextBtn) {
     asciiNextBtn.addEventListener("click", () => startRandomAsciiScene(true));
+  }
+
+  if (asciiFullscreenBtn && asciiStageEl) {
+    asciiFullscreenBtn.addEventListener("click", () => {
+      const isFs = asciiStageEl.classList.toggle("fullscreen");
+      asciiFullscreenBtn.innerHTML = isFs
+        ? `<i data-lucide="minimize-2" class="icon-xs"></i><span>Exit Full Screen</span>`
+        : `<i data-lucide="maximize-2" class="icon-xs"></i><span>Full Screen</span>`;
+      refreshIcons();
+      playPop();
+    });
   }
 
   // ============================================================
@@ -1394,7 +1407,9 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
     spawnBurst(window.innerWidth / 2, window.innerHeight / 3, 22, ["heart", "sparkles", "flower-2", "star"]);
 
-    await sendUpdate(`Note from ${cfg.herName || "Her"}`, msg);
+    const bucketList = keepsakeItems.size > 0 ? [...keepsakeItems].join(", ") : "None yet";
+    const fullNotePayload = `${msg}\n\nKeepsake Bucket: ${bucketList}\nHugs: ${hugs} | Bouquets: ${flowers}`;
+    await sendUpdate(`Note from ${cfg.herName || "Her"}`, fullNotePayload);
     if (replySendBtn) replySendBtn.disabled = false;
   }
 

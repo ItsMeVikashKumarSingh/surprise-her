@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
   <script src="vendor/lucide.min.js"></script>
 </head>
 <body>
@@ -36,9 +36,9 @@
         <img src="stickers/cat-glasses.webp" alt="Cute cat with glasses and bow" class="mascot-sticker" />
       </div>
 
-      <p class="intro-tag"><i data-lucide="mail" class="icon-xs"></i> Special Delivery</p>
+      <p class="intro-tag"><i data-lucide="mail" class="icon-xs"></i><span>Special Delivery</span></p>
       <h1 id="intro-greeting" class="intro-title">Hey <span data-bind="herName">Mera Cutu</span>!</h1>
-      <p id="intro-sub" class="intro-sub">Someone who adores you packed a brand new bundle of surprises inside every time you open this.</p>
+      <p id="intro-sub" class="intro-sub"></p>
 
       <!-- Wax-Sealed Envelope Animation -->
       <div id="envelope-wrap" class="envelope-wrap" aria-hidden="true">
@@ -307,12 +307,18 @@
         <h2 id="ascii-title">Tiny ASCII Magic</h2>
         <p id="ascii-caption">A little animated scene drawn just for you.</p>
       </div>
-      <div class="ascii-stage">
+      <div id="ascii-stage" class="ascii-stage">
         <pre id="ascii-canvas" class="ascii-canvas" aria-live="polite"></pre>
-        <button id="ascii-next-btn" type="button" class="secondary-btn mini-btn">
-          <i data-lucide="refresh-cw" class="icon-xs"></i>
-          <span>Watch Another Animation</span>
-        </button>
+        <div class="ascii-actions">
+          <button id="ascii-next-btn" type="button" class="secondary-btn mini-btn">
+            <i data-lucide="refresh-cw" class="icon-xs"></i>
+            <span>Watch Another Animation</span>
+          </button>
+          <button id="ascii-fullscreen-btn" type="button" class="secondary-btn mini-btn">
+            <i data-lucide="maximize-2" class="icon-xs"></i>
+            <span>Full Screen</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -414,8 +420,8 @@
     </footer>
   </main>
 
-  <script src="config.js?v=22"></script>
-  <script src="ascii-scenes.js?v=22"></script>
-  <script src="script.js?v=22"></script>
+  <script src="config.js?v=23"></script>
+  <script src="ascii-scenes.js?v=23"></script>
+  <script src="script.js?v=23"></script>
 </body>
 </html>

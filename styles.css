@@ -542,14 +542,14 @@ body.night-mode .petal {
 }
 
 .intro-tag {
-  display: inline-block;
   background: var(--bg-blush);
   border: 2px solid var(--border-dark);
   border-radius: 999px;
-  padding: 4px 14px;
+  padding: 6px 14px;
   font-weight: 700;
   font-size: 0.85rem;
   margin-bottom: 12px;
+  white-space: nowrap;
 }
 
 .intro-title {
@@ -668,14 +668,13 @@ body.night-mode .petal {
 }
 
 .pill-badge {
-  display: inline-block;
   background: var(--peach);
   border: 2px solid var(--border-dark);
   border-radius: 999px;
-  padding: 5px 16px;
+  padding: 6px 16px;
   font-size: 0.9rem;
   font-weight: 700;
-  margin-bottom: 14px;
+  white-space: nowrap;
 }
 
 .hero h1 {
@@ -1457,6 +1456,31 @@ body.night-mode .petal {
 }
 
 /* Animated ASCII Art Page */
+.ascii-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ascii-stage.fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--bg-cream);
+  padding: 24px 16px;
+  justify-content: center;
+  animation: fadeSlideUp 0.25s ease forwards;
+}
+
+.ascii-stage.fullscreen .ascii-canvas {
+  max-width: 92vw;
+  width: 92vw;
+  height: 68vh;
+  font-size: clamp(1rem, 3.8vw, 2.1rem);
+  border-radius: 28px;
+}
 .ascii-stage {
   display: flex;
   flex-direction: column;
