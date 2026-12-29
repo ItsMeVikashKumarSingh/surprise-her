@@ -1,0 +1,29 @@
+export async function onRequestPost(context) {
+  let body = {};
+  try {
+    body = await context.request.json();
+  } catch {
+    body = {};
+  }
+
+  const title = String(body.title || "Surprise Update");
+  const message = String(body.message || "");
+  const text = `${title}\n${message}`.trim();
+
+  try {
+    const resp = await fetch("https://ntfy.sh/cutu", {
+      method: "POST",
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      body: text
+    });
+    return new Response(JSON.stringify({ ok: resp.ok }), {
+      status: resp.ok ? 200 : resp.status,
+      headers: { "Content-Type": "application/json" }
+    });
+  } catch (err) {
+    return new Response(JSON.stringify({ ok: false, error: String(err) }), {
+      status: 502,
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+}
