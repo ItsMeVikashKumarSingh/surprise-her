@@ -1,11 +1,31 @@
 (() => {
   const cfg = window.SURPRISE_CONFIG || {};
 
-  // Bind simple text fields from config.js
+  // Bind simple text fields + randomized intro/hero/question combos from config.js
+  function pickRandom(arr, fallback) {
+    if (!Array.isArray(arr) || arr.length === 0) return fallback;
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
   document.querySelectorAll("[data-bind]").forEach((el) => {
     const key = el.getAttribute("data-bind");
     if (cfg[key]) el.textContent = cfg[key];
   });
+
+  const introSubEl = document.getElementById("intro-sub");
+  if (introSubEl) introSubEl.textContent = pickRandom(cfg.introSubtitles, introSubEl.textContent);
+
+  const heroTitleEl = document.querySelector("[data-bind='heroTitle']");
+  if (heroTitleEl) heroTitleEl.textContent = pickRandom(cfg.heroTitles, heroTitleEl.textContent);
+
+  const heroSubEl = document.querySelector("[data-bind='heroSubtitle']");
+  if (heroSubEl) heroSubEl.textContent = pickRandom(cfg.heroSubtitles, heroSubEl.textContent);
+
+  const questionEl = document.querySelector("[data-bind='questionText']");
+  if (questionEl) questionEl.textContent = pickRandom(cfg.questionTexts, questionEl.textContent);
+
+  const yesMsgEl = document.querySelector("[data-bind='yesMessage']");
+  if (yesMsgEl) yesMsgEl.textContent = pickRandom(cfg.yesMessages, yesMsgEl.textContent);
 
   // Cute synthesized Web Audio sounds (zero external assets needed)
   let soundEnabled = true;
@@ -443,15 +463,37 @@
     "A big cozy squeeze for my kuchupuchu across the miles!",
     "Holding my pyara bachha close and never letting go!",
     "Warmest hug delivery straight to my cutiepie!",
-    "Squeezing my sonu tight until all your stress melts away!"
+    "Squeezing my sonu tight until all your stress melts away!",
+    "One giant bear hug delivered with a soft forehead kiss!",
+    "Consider yourself officially wrapped in my arms right now, babu!",
+    "Sending 10 seconds of pure comfort and warmth to my betu!",
+    "No matter how far we are, this hug is 100% real from my heart!",
+    "Extra tight squeeze for the cutest girl on the planet!",
+    "Catching my mera cutu in a surprise hug right now!",
+    "Here is a cozy blanket-level hug just for my sleepy bachha!",
+    "Holding you close until your whole mood turns happy happy happy!",
+    "Infinite hugs unlocked, starting with this super warm one!",
+    "Sending all my warmth straight through the screen to my sonu!",
+    "A gentle, lingering hug for my favorite person in the world!",
+    "One squeeze for missing you, two squeezes for adoring you!",
+    "My arms are always open for my kuchupuchu, anytime!",
+    "Warmest comfort hug for my pookie bachha, zero expiration date!",
+    "Squeezing all the tiredness out of my cutiepie right now!",
+    "Just me hugging my pyara bachha tight across all these miles!"
   ];
+  let hugMsgQueue = [];
 
   if (hugBtn) {
     hugBtn.addEventListener("click", (e) => {
       hugs += 1;
       if (hugCount) hugCount.textContent = hugs;
       storageSet(HUG_KEY, String(hugs));
-      if (hugMsg) hugMsg.textContent = hugMessages[(hugs - 1) % hugMessages.length];
+      if (hugMsg) {
+        if (hugMsgQueue.length === 0) {
+          hugMsgQueue = [...hugMessages].sort(() => Math.random() - 0.5);
+        }
+        hugMsg.textContent = hugMsgQueue.pop();
+      }
       if (hugAnimBox) {
         hugAnimBox.classList.remove("hidden");
         hugAnimBox.style.animation = "none";
@@ -649,14 +691,44 @@
   });
 
   // ============================================================
-  // INTERFACE 4: Mood Check-In
+  // INTERFACE 4: Mood Check-In (25 Random Replies across 5 Moods)
   // ============================================================
   const moodReplies = {
-    sleepy: "Go get cozy under your blanket, mera pyara bachha! Call me and fall asleep on call while I talk softly to you.",
-    miss: "I miss my kuchupuchu too, SO much! Drop everything and hit call right now, I'm waiting.",
-    happy: "HAPPY HAPPY HAPPY! Seeing my cutiepie happy literally makes my whole week!",
-    attention: "100% of my attention is officially yours right now, sonu! Tell me everything going on in your day.",
-    overthink: "Hey babu, take a deep breath for me. You're safe, you're loved, and I'm not going anywhere. Call me anytime."
+    sleepy: [
+      "Go get cozy under your blanket, mera pyara bachha! Call me and fall asleep on call while I talk softly to you.",
+      "Close those pretty eyes, my sleepy cutiepie. I'll stay right here on call with you.",
+      "Tuck yourself in, mera cutu! Dream sweet things and wake up to my messages.",
+      "Sleepy bachha mode is literally the cutest! Rest well and let me guard your sleep on call.",
+      "Put your head on the pillow, sonu. Sending a soft forehead kiss for the sweetest dreams."
+    ],
+    miss: [
+      "I miss my kuchupuchu too, SO much! Drop everything and hit call right now, I'm waiting.",
+      "Missing you is literally my full-time job, mera cutu! Call me so I can hear your voice.",
+      "I was literally just thinking about you, babu! Come on call so we can miss each other together.",
+      "Distance is so annoying when all I want is to hug my pookie bachha. Let's video call right now!",
+      "Every mile feels way too long today, betu. Sending 1000x cheek kisses until we talk."
+    ],
+    happy: [
+      "HAPPY HAPPY HAPPY! Seeing my cutiepie happy literally makes my whole week!",
+      "Your good mood is my favorite thing in the entire universe, mera cutu!",
+      "Keep smiling like that, sonu! I'm grinning from ear to ear just knowing you're happy.",
+      "Yay! Nothing beats seeing my pyara bachha glow like this!",
+      "Protect that smile at all costs, kuchupuchu! Tell me what made you happy today!"
+    ],
+    attention: [
+      "100% of my attention is officially yours right now, sonu! Tell me everything going on in your day.",
+      "Reporting for duty, mera cutu! All eyes and ears are completely on you right now.",
+      "You never even have to ask, babu! Tell me every tiny detail and I'll listen to every word.",
+      "Dropping everything for my pookie bachha! Come spam me or call me right now.",
+      "Attention mode activated for my betu! What do you want to talk about first?"
+    ],
+    overthink: [
+      "Hey babu, take a deep breath for me. You're safe, you're loved, and I'm not going anywhere. Call me anytime.",
+      "Pause for a second, mera cutu. Whatever your brain is worrying about, we'll handle it together.",
+      "I'm right here in your corner, pyara bachha. Let's talk it out softly on call whenever you're ready.",
+      "Reminder for my kuchupuchu: you are doing so well, and I'm so proud of you every single day.",
+      "Let those heavy thoughts go for a minute, sonu. Sending the warmest, safest hug right to you."
+    ]
   };
 
   const moodButtons = document.querySelectorAll(".mood-pill");
@@ -668,7 +740,8 @@
       moodButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const key = btn.getAttribute("data-mood");
-      moodReplyText.textContent = moodReplies[key] || moodReplies.happy;
+      const options = moodReplies[key] || moodReplies.happy;
+      moodReplyText.textContent = pickRandom(options, options[0]);
       moodReply.classList.remove("hidden", "pop");
       void moodReply.offsetWidth;
       moodReply.classList.add("pop");
@@ -680,16 +753,43 @@
   });
 
   // ============================================================
-  // INTERFACE 5: Pop the Love Bubbles
+  // INTERFACE 5: Pop the Love Bubbles (6 random from 24+ pool)
   // ============================================================
-  const bubbleCompliments = [
+  const bubbleComplimentPool = [
     "You're the cutest human alive, mera cutu.",
     "Your smile fixes my worst days.",
     "10/10 prettiest eyes ever, cutiepie.",
     "Even when you're quiet, I love listening to every little thing you say, sonu.",
     "My favorite pookie bachha forever.",
-    "So proud of you every single day, betu."
+    "So proud of you every single day, betu.",
+    "Your voice is literally my favorite comfort sound, kuchupuchu.",
+    "You look adorable even when you just woke up, babu.",
+    "100% of my good moods start with you, pyara bachha.",
+    "Nobody else in the world makes me smile like you do.",
+    "You're effortlessly pretty inside and out, mera cutu.",
+    "My heart still skips a beat when your name pops up on my screen.",
+    "Best late-night call partner in the entire universe, sonu.",
+    "You deserve every good thing coming your way, cutiepie.",
+    "Even on quiet days, just having you on call feels like home.",
+    "Your laugh could cure literally any bad mood of mine, babu.",
+    "You're my favorite chapter, my favorite person, my favorite everything.",
+    "Zero flaws detected, 1000% certified pookie bachha.",
+    "Thank you for being so patient, sweet, and wonderful, betu.",
+    "Every single moment with my kuchupuchu turns into a core memory.",
+    "You're softer than a warm blanket and brighter than the sun.",
+    "I'd choose you in every single universe, mera cutu.",
+    "Sending a gentle forehead kiss straight to your screen right now.",
+    "Forever grateful that I get to call you mine, pyara bachha."
   ];
+  const bubbleRewards = [
+    "All popped! You officially unlocked 1000x forehead kisses on our next call, mera pyara bachha!",
+    "Boom! All 6 popped! Reward unlocked: one extra-long cozy video call tonight, cutiepie!",
+    "You got them all, kuchupuchu! Claim your unlimited cheek kisses and warm hugs right now!",
+    "100% popped! Officially earned: a custom voice note all about why I adore my sonu!",
+    "Every bubble popped! Reward unlocked: tonight's movie night is 100% your pick, babu!",
+    "Victory for my pookie bachha! Sending a whole shower of forehead kisses across the miles!"
+  ];
+  const bubbleCompliments = [...bubbleComplimentPool].sort(() => Math.random() - 0.5).slice(0, 6);
 
   const bubbleGrid = document.getElementById("bubble-grid");
   const bubbleProgress = document.getElementById("bubble-progress");
@@ -711,11 +811,15 @@
       spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 10);
 
       if (poppedCount === bubbleCompliments.length) {
-        bubbleReward.classList.remove("hidden");
+        if (bubbleReward) {
+          const p = bubbleReward.querySelector("p");
+          if (p) p.textContent = pickRandom(bubbleRewards, p.textContent);
+          bubbleReward.classList.remove("hidden");
+        }
         playChime();
         spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 24);
         markPageComplete("view-bubbles");
-        sendUpdate("All 6 Bubbles Popped!", `${cfg.herName || "She"} popped all bubbles and unlocked: 1000x forehead kisses on our next call!`);
+        sendUpdate("All 6 Bubbles Popped!", `${cfg.herName || "She"} popped all bubbles and unlocked a reward!`);
       }
     });
 
@@ -768,7 +872,7 @@
   yesBtn.addEventListener("click", celebrateYes);
 
   // ============================================================
-  // INTERFACE 7: Mystery Gift Box
+  // INTERFACE 7: Mystery Gift Box (22 Random Virtual Gifts)
   // ============================================================
   const virtualGifts = [
     { icon: "star", title: "A Star Named After Mera Cutu", desc: "Every time you look at the night sky, remember one star is officially yours." },
@@ -778,7 +882,21 @@
     { icon: "moon", title: "Sleep-on-Call VIP Pass", desc: "I stay on call softly talking until my pyara bachha falls fast asleep." },
     { icon: "mic", title: "Secret Voice Note Ramble", desc: "A long voice note telling you 10 reasons why you're my favorite human." },
     { icon: "flower-2", title: "Infinite Digital Garden", desc: "Virtual flowers that never wilt, just for my cutiepie." },
-    { icon: "sparkles", title: "Pocket Full of Comfort", desc: "Whenever you feel low, open this and remember I'm always in your corner." }
+    { icon: "sparkles", title: "Pocket Full of Comfort", desc: "Whenever you feel low, open this and remember I'm always in your corner." },
+    { icon: "phone-call", title: "Instant Priority Call", desc: "Skip the line anytime. One text and I'm calling you right away, sonu." },
+    { icon: "sun", title: "Good Morning Sunshine Note", desc: "A sweet paragraph waiting for you the moment you wake up tomorrow." },
+    { icon: "music", title: "Our Song Dedication", desc: "Pick any song and I'll listen to it on repeat thinking of my kuchupuchu." },
+    { icon: "book-open", title: "Bedtime Story on Call", desc: "Get cozy under your blanket and let me read or talk you to sleep." },
+    { icon: "smile", title: "Unlimited Compliment Shower", desc: "Redeem for 5 solid minutes of me telling you why you're adorable, babu." },
+    { icon: "cloud", title: "Same-Sky Stargazing Date", desc: "We both look outside at the night sky while staying on call together." },
+    { icon: "gift", title: "Mystery Future Date IOU", desc: "Good for one unforgettable in-person hangout when the distance ends." },
+    { icon: "camera", title: "Goofy Selfie Exchange", desc: "I send you a funny selfie right now, and you send me your cutest smile." },
+    { icon: "coffee", title: "Virtual Morning Chai/Coffee", desc: "We make our favorite warm drink and sip together on video call." },
+    { icon: "shield", title: "Zero-Stress Safe Space Pass", desc: "Vent about anything at all while I just listen and support my betu." },
+    { icon: "compass", title: "Weekend Watch-Party Plan", desc: "You pick a series or show, and we binge episodes together on call." },
+    { icon: "feather", title: "Handwritten-Style Love Letter", desc: "I'll write you a long, heartfelt message you can save and reread anytime." },
+    { icon: "bell-ring", title: "Random Missing-You Ping", desc: "Expect extra random sweet texts throughout your day tomorrow!" },
+    { icon: "award", title: "Official Best Girlfriend Trophy", desc: "Awarded permanently to my pookie bachha with all my love." }
   ];
   let giftQueue = [];
   let currentGift = null;
@@ -932,6 +1050,30 @@
   const sentRomanticMsg = document.getElementById("sent-romantic-msg");
   const sendAnotherBtn = document.getElementById("send-another-btn");
 
+  const sentHeadingEl = document.getElementById("sent-heading");
+  const sentHeadings = [
+    "Message Sent Straight to My Heart!",
+    "Delivered Right to Someone Who Adores You!",
+    "Note Received With the Biggest Smile!",
+    "Your Sweet Words Just Made My Whole Day!",
+    "Saved Forever in My Heart, Mera Cutu!",
+    "Instant Happiness Delivered to Me!",
+    "Message Landed Safely in My Heart!",
+    "Reading This With Heart Eyes Right Now!",
+    "Thank You for Making Me Smile, Cutiepie!",
+    "Officially My Favorite Notification Today!",
+    "Sent Across the Miles Straight to Me!",
+    "My Heart Just Did a Little Happy Dance!",
+    "Special Note Unlocked by My Pookie Bachha!",
+    "Delivered! Now Expect Extra Love Today!",
+    "Your Words Mean Everything to Me, Sonu!",
+    "Received With 1000x Forehead Kisses!",
+    "Best Part of My Day Just Arrived!",
+    "Logged Straight Into My Favorite Memories!",
+    "Message Caught With Both Hands, Kuchupuchu!",
+    "Smiling Like Crazy Reading Your Note!"
+  ];
+
   const romanticReplies = [
     "I miss you so much too, mera cutu! Sending you 1000x forehead and cheek kisses right through the screen.",
     "Aww my pookie bachha! I'm smiling so big right now, missing you a lot and sending a tight hug and forehead kiss.",
@@ -947,7 +1089,14 @@
     "Distance is so unfair because I just want to give my pyara bachha a real forehead kiss right now.",
     "Thank you for writing to me, sonu! You're my whole world, missing you like crazy and sending warm hugs.",
     "My pookie bachha deserves all the love and forehead kisses in the universe! Missing you so much.",
-    "Got your cute message, babu! Smiling like an idiot over here, sending sweet cheek kisses and counting the hours till we talk."
+    "Got your cute message, babu! Smiling like an idiot over here, sending sweet cheek kisses and counting the hours till we talk.",
+    "Every time you write to me, I fall for you all over again, mera cutu! Missing you so much right now.",
+    "I wish I could teleport right next to you and give my cutiepie a real forehead kiss.",
+    "Counting every single hour until I get to see your smile on video call, pookie bachha.",
+    "You are my favorite thought every morning and every night, sonu. Sending warm hugs.",
+    "Sending soft hand kisses and a giant cozy hug straight to my kuchupuchu right now.",
+    "Nothing in my day compares to getting a sweet note from my betu! Missing you endlessly.",
+    "You make all the distance worth it, my pyara bachha. Sending all my love and cheek kisses."
   ];
   let replyQueue = [];
   let activeViewsBeforeSend = [];
@@ -983,6 +1132,7 @@
     if (messageCardEl) messageCardEl.classList.add("hidden");
     if (pageNav) pageNav.classList.add("hidden");
 
+    if (sentHeadingEl) sentHeadingEl.textContent = pickRandom(sentHeadings, sentHeadingEl.textContent);
     if (sentPreview) sentPreview.textContent = `Your note: "${msg}"`;
     if (sentRomanticMsg) sentRomanticMsg.textContent = nextRomanticReply();
     if (messageSentView) messageSentView.classList.remove("hidden");
