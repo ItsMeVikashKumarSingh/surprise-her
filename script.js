@@ -451,6 +451,57 @@
   }
 
   const envelopeWrap = document.getElementById("envelope-wrap");
+  const asciiSplash = document.getElementById("ascii-splash");
+  const splashTitle = document.getElementById("splash-title");
+  const splashCanvas = document.getElementById("splash-canvas");
+  const splashCaption = document.getElementById("splash-caption");
+  const splashProgressFill = document.getElementById("splash-progress-fill");
+  const splashSkipBtn = document.getElementById("splash-skip-btn");
+
+  function playFullScreenAsciiSplash(onDone) {
+    const pool = Array.isArray(window.ASCII_SCENES) ? window.ASCII_SCENES : [];
+    if (!asciiSplash || !splashCanvas || pool.length === 0) {
+      onDone();
+      return;
+    }
+
+    const scene = pool[Math.floor(Math.random() * pool.length)];
+    let frameIdx = 0;
+    if (splashTitle) splashTitle.textContent = scene.title;
+    if (splashCaption) splashCaption.textContent = scene.caption;
+    splashCanvas.textContent = scene.frames[0] || "";
+
+    asciiSplash.classList.remove("hidden");
+    if (splashProgressFill) {
+      splashProgressFill.style.width = "0%";
+      void splashProgressFill.offsetWidth;
+      splashProgressFill.style.width = "100%";
+    }
+
+    const animTimer = setInterval(() => {
+      if (!scene.frames.length) return;
+      frameIdx = (frameIdx + 1) % scene.frames.length;
+      splashCanvas.textContent = scene.frames[frameIdx];
+    }, 360);
+
+    let finished = false;
+    function finishSplash() {
+      if (finished) return;
+      finished = true;
+      clearInterval(animTimer);
+      clearTimeout(autoDoneTimer);
+      asciiSplash.classList.add("hidden");
+      onDone();
+    }
+
+    const autoDoneTimer = setTimeout(finishSplash, 6000);
+    if (splashSkipBtn) {
+      splashSkipBtn.onclick = () => {
+        playPop();
+        finishSplash();
+      };
+    }
+  }
 
   openBtn.addEventListener("click", () => {
     playChime();
@@ -468,8 +519,10 @@
       introScreen.classList.add("fade-out");
       setTimeout(() => {
         introScreen.classList.add("hidden");
-        mainContent.classList.remove("hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        playFullScreenAsciiSplash(() => {
+          mainContent.classList.remove("hidden");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
       }, 360);
     }, 450);
   });

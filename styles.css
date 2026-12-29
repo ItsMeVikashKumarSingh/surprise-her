@@ -1460,6 +1460,82 @@ body.night-mode .petal {
   margin: 0 auto;
 }
 
+/* Full-Screen 6-Second ASCII Splash */
+.ascii-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  background: radial-gradient(circle at top left, #ffeef2 0%, var(--bg-cream) 50%, #fff0e6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: fadeSlideUp 0.4s ease forwards;
+}
+
+body.night-mode .ascii-splash {
+  background: radial-gradient(circle at top, #2c1840 0%, #170e21 60%, #110a1a 100%);
+}
+
+.ascii-splash-inner {
+  width: 100%;
+  max-width: 720px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.splash-title {
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(1.3rem, 3.5vw, 1.9rem);
+  font-weight: 700;
+  color: var(--pink-primary);
+}
+
+.splash-canvas {
+  width: 100%;
+  min-height: 220px;
+  padding: 24px 16px;
+  background: var(--card-bg);
+  border: 3px solid var(--border-dark);
+  border-radius: 28px;
+  box-shadow: var(--shadow-cute), var(--shadow-soft);
+  font-family: "Courier New", Consolas, monospace;
+  font-size: clamp(0.95rem, 3.8vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: left;
+  white-space: pre;
+  overflow-x: auto;
+}
+
+.splash-caption {
+  color: var(--text-muted);
+}
+
+.splash-progress-track {
+  width: 240px;
+  max-width: 80vw;
+  height: 8px;
+  background: var(--bg-blush);
+  border: 2px solid var(--border-dark);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.splash-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink-soft), var(--pink-primary));
+  transition: width 6s linear;
+}
+
 /* Animated ASCII Art Page */
 .ascii-actions {
   display: flex;
