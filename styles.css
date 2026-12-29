@@ -28,6 +28,75 @@ body {
   min-height: 100vh;
   overflow-x: hidden;
   line-height: 1.6;
+  transition: background 0.45s ease, color 0.35s ease;
+}
+
+/* Handwritten Love Note Font */
+.handwritten-text,
+#note-text,
+#mood-reply-text,
+#sent-romantic-msg,
+#gift-result-desc {
+  font-family: "Patrick Hand", "Nunito", cursive, sans-serif;
+  font-size: 1.28rem;
+  letter-spacing: 0.2px;
+}
+
+/* Cozy Night-Sky Mode */
+body.night-mode {
+  --bg-cream: #1c1226;
+  --bg-blush: #352147;
+  --card-bg: #261835;
+  --text-main: #fceeff;
+  --text-muted: #d2b9de;
+  --border-dark: #f2b5d4;
+  --peach: #47294a;
+  --lavender: #382452;
+  --mint: #1f3c3a;
+  --shadow-cute: 0 6px 0 #110918;
+  --shadow-soft: 0 12px 32px rgba(255, 107, 139, 0.22);
+  background: radial-gradient(circle at top, #2c1840 0%, #170e21 60%, #110a1a 100%);
+}
+
+body.night-mode .note-card,
+body.night-mode .bouquet-box,
+body.night-mode .ascii-canvas,
+body.night-mode .keepsake-bag,
+body.night-mode .voucher-back,
+body.night-mode .love-bubble.popped,
+body.night-mode .reply-form textarea {
+  background: #2f1e40;
+  color: var(--text-main);
+}
+
+body.night-mode .hero,
+body.night-mode .message-card,
+body.night-mode .message-sent-view {
+  background: linear-gradient(180deg, #281a38 0%, #221430 100%);
+}
+
+body.night-mode .sound-btn,
+body.night-mode .secondary-btn,
+body.night-mode .mood-pill,
+body.night-mode .mini-env-btn {
+  background: #332046;
+  color: var(--text-main);
+}
+
+body.night-mode .delivered-tag {
+  background: #244643;
+  color: #fceeff;
+}
+
+body.night-mode .jar-label {
+  background: #332046;
+  color: var(--text-main);
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 h1, h2, h3, .intro-title, .envelope-btn, .primary-btn, .secondary-btn {
@@ -43,17 +112,121 @@ h1, h2, h3, .intro-title, .envelope-btn, .primary-btn, .secondary-btn {
   overflow: hidden;
 }
 
-.float-shape {
-  position: absolute;
-  opacity: 0.25;
-  color: var(--pink-primary);
-  animation: floatDrift 9s ease-in-out infinite;
+/* Gentle Falling Petals & Night Stars */
+.petal {
+  position: fixed;
+  top: -30px;
+  width: 14px;
+  height: 18px;
+  border-radius: 75% 25% 75% 25%;
+  background: linear-gradient(135deg, #ffb5c5 0%, #ff8fab 100%);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: petalFall var(--dur, 12s) linear infinite;
+  animation-delay: var(--delay, 0s);
 }
 
-.float-shape svg {
-  width: 32px;
-  height: 32px;
-  stroke-width: 2;
+body.night-mode .petal {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ffe6f2;
+  box-shadow: 0 0 8px #ffb5c5;
+  opacity: 0.65;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-20px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% {
+    transform: translateY(105vh) translateX(var(--drift, 40px)) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+/* Wax-Sealed Opening Envelope */
+.envelope-wrap {
+  position: relative;
+  width: 148px;
+  height: 96px;
+  margin: 0 auto 20px;
+}
+
+.env-back {
+  position: absolute;
+  inset: 0;
+  background: #ffe5ec;
+  border: 3px solid var(--border-dark);
+  border-radius: 14px;
+  z-index: 1;
+}
+
+.env-letter {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 14px;
+  height: 66px;
+  background: #fffdf5;
+  border: 2px solid var(--border-dark);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Patrick Hand", cursive, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pink-hover);
+  z-index: 2;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: #ffb5c5;
+  border: 3px solid var(--border-dark);
+  border-radius: 14px 14px 40% 40%;
+  transform-origin: top center;
+  z-index: 3;
+  transition: transform 0.4s ease;
+}
+
+.env-seal {
+  position: absolute;
+  top: 38px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 28px;
+  height: 28px;
+  background: #ffffff;
+  border: 2.5px solid var(--border-dark);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.envelope-wrap.opening .env-flap {
+  transform: rotateX(165deg);
+}
+
+.envelope-wrap.opening .env-seal {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.5);
+}
+
+.envelope-wrap.opening .env-letter {
+  transform: translateY(-28px);
 }
 
 /* Inline Lucide Icon Helpers */
@@ -1165,6 +1338,122 @@ h1, h2, h3, .intro-title, .envelope-btn, .primary-btn, .secondary-btn {
   font-weight: 700;
   color: var(--pink-hover);
   margin-bottom: 14px;
+}
+
+/* Mega Hug Hold-to-Charge Meter */
+.mega-hug-wrap {
+  margin: 14px auto 0;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.mega-hug-btn {
+  width: 100%;
+  background: var(--peach);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.mega-hug-track {
+  width: 100%;
+  height: 12px;
+  background: var(--bg-blush);
+  border: 2px solid var(--border-dark);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.mega-hug-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--pink-soft), var(--pink-primary));
+  transition: width 0.08s linear;
+}
+
+/* Scratch-Off Love Card */
+.scratch-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.scratch-card-wrap {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+  height: 170px;
+  border: 3px solid var(--border-dark);
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fffdf5;
+  box-shadow: 0 5px 0 var(--border-dark);
+}
+
+.scratch-secret {
+  position: absolute;
+  inset: 0;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.scratch-canvas {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  display: block;
+}
+
+/* Open When Mini Envelopes */
+.open-when-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.mini-env-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg-cream);
+  color: var(--text-main);
+  border: 2.5px solid var(--border-dark);
+  border-radius: 18px;
+  padding: 14px 16px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--border-dark);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.mini-env-btn:hover {
+  background: var(--bg-blush);
+  transform: translateY(-2px);
+}
+
+.mini-env-btn.active {
+  background: var(--pink-primary);
+  color: #ffffff;
+}
+
+#open-when-letter {
+  margin: 0 auto;
 }
 
 /* Animated ASCII Art Page */

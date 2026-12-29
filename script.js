@@ -12,6 +12,29 @@
     if (cfg[key]) el.textContent = cfg[key];
   });
 
+  const introGreetingEl = document.getElementById("intro-greeting");
+  if (introGreetingEl) {
+    const hr = new Date().getHours();
+    const her = cfg.herName || "Mera Cutu";
+    if (hr >= 5 && hr < 12) introGreetingEl.textContent = `Good Morning, ${her}!`;
+    else if (hr >= 12 && hr < 17) introGreetingEl.textContent = `Afternoon Sunshine, Cutiepie!`;
+    else if (hr >= 17 && hr < 22) introGreetingEl.textContent = `Cozy Evening, Pyara Bachha!`;
+    else introGreetingEl.textContent = `Still Awake, Sleepy Bachha?`;
+  }
+
+  // Gentle Falling Petals / Stars
+  const petalLayer = document.getElementById("petal-layer");
+  if (petalLayer) {
+    for (let i = 0; i < 14; i++) {
+      const petal = document.createElement("span");
+      petal.className = "petal";
+      petal.style.left = `${Math.random() * 100}%`;
+      petal.style.setProperty("--dur", `${9 + Math.random() * 8}s`);
+      petal.style.setProperty("--delay", `${-Math.random() * 12}s`);
+      petal.style.setProperty("--drift", `${(Math.random() - 0.5) * 90}px`);
+      petalLayer.appendChild(petal);
+    }
+  }
   const introSubEl = document.getElementById("intro-sub");
   if (introSubEl) introSubEl.textContent = pickRandom(cfg.introSubtitles, introSubEl.textContent);
 
@@ -78,16 +101,39 @@
   }
   refreshIcons();
 
-  // Sound toggle button
+  // Sound & Night Mode toggles
   const soundBtn = document.getElementById("sound-toggle");
-  soundBtn.addEventListener("click", () => {
-    soundEnabled = !soundEnabled;
-    soundBtn.innerHTML = soundEnabled
-      ? `<i data-lucide="volume-2" class="icon-sm"></i><span>Sounds On</span>`
-      : `<i data-lucide="volume-x" class="icon-sm"></i><span>Muted</span>`;
-    refreshIcons();
-    if (soundEnabled) playPop();
-  });
+  if (soundBtn) {
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.innerHTML = soundEnabled
+        ? `<i data-lucide="volume-2" class="icon-sm"></i><span>Sounds On</span>`
+        : `<i data-lucide="volume-x" class="icon-sm"></i><span>Muted</span>`;
+      refreshIcons();
+      if (soundEnabled) playPop();
+    });
+  }
+
+  const themeBtn = document.getElementById("theme-toggle");
+  const NIGHT_KEY = "gf_surprise_night_v1";
+  function applyNightMode(isNight) {
+    document.body.classList.toggle("night-mode", isNight);
+    if (themeBtn) {
+      themeBtn.innerHTML = isNight
+        ? `<i data-lucide="sun" class="icon-sm"></i><span>Day Mode</span>`
+        : `<i data-lucide="moon" class="icon-sm"></i><span>Night Mode</span>`;
+      refreshIcons();
+    }
+  }
+  if (storageGet(NIGHT_KEY, "0") === "1") applyNightMode(true);
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = !document.body.classList.contains("night-mode");
+      applyNightMode(next);
+      storageSet(NIGHT_KEY, next ? "1" : "0");
+      playPop();
+    });
+  }
 
   // Particle burst helper (uses crisp SVG heart/sparkle/flower icons)
   const particleLayer = document.getElementById("particle-layer");
@@ -316,7 +362,9 @@
     "view-question",
     "view-gift-box",
     "view-spin-wheel",
-    "view-ascii-art"
+    "view-ascii-art",
+    "view-scratch-card",
+    "view-open-when"
   ];
   const PACKAGE_SIZE = 3;
   const QUEUE_KEY = "gf_surprise_queue_v2";
@@ -402,9 +450,12 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  const envelopeWrap = document.getElementById("envelope-wrap");
+
   openBtn.addEventListener("click", () => {
     playChime();
     preloadBouquets();
+    if (envelopeWrap) envelopeWrap.classList.add("opening");
     const rect = openBtn.getBoundingClientRect();
     spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
 
@@ -413,12 +464,14 @@
     currentPageIdx = 0;
     showPageById(pageFlow[currentPageIdx]);
 
-    introScreen.classList.add("fade-out");
     setTimeout(() => {
-      introScreen.classList.add("hidden");
-      mainContent.classList.remove("hidden");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }, 360);
+      introScreen.classList.add("fade-out");
+      setTimeout(() => {
+        introScreen.classList.add("hidden");
+        mainContent.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 360);
+    }, 450);
   });
 
   if (prevPageBtn) {
@@ -505,6 +558,60 @@
       markPageComplete("view-hugs-flowers");
       sendUpdate("Virtual Hug!", `${cfg.herName || "She"} sent you a virtual hug! Hugs: ${hugs} | Bouquets: ${flowers}`);
     });
+  }
+
+  // Mega Hug Hold-to-Charge Meter
+  const megaHugBtn = document.getElementById("mega-hug-btn");
+  const megaHugLabel = document.getElementById("mega-hug-label");
+  const megaHugFill = document.getElementById("mega-hug-fill");
+  let megaProgress = 0;
+  let megaTimer = null;
+
+  function stopMegaCharge() {
+    if (megaTimer) {
+      clearInterval(megaTimer);
+      megaTimer = null;
+    }
+    if (megaProgress < 100) {
+      megaProgress = 0;
+      if (megaHugFill) megaHugFill.style.width = "0%";
+      if (megaHugLabel) megaHugLabel.textContent = "Hold for a Mega Hug (0%)";
+    }
+  }
+
+  if (megaHugBtn) {
+    const startMegaCharge = (e) => {
+      e.preventDefault();
+      if (megaTimer) return;
+      megaProgress = 0;
+      megaTimer = setInterval(() => {
+        megaProgress = Math.min(100, megaProgress + 5);
+        if (megaHugFill) megaHugFill.style.width = `${megaProgress}%`;
+        if (megaHugLabel) megaHugLabel.textContent = `Charging Mega Hug... (${megaProgress}%)`;
+        if (megaProgress >= 100) {
+          clearInterval(megaTimer);
+          megaTimer = null;
+          if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+          hugs += 3;
+          if (hugCount) hugCount.textContent = hugs;
+          storageSet(HUG_KEY, String(hugs));
+          if (megaHugLabel) megaHugLabel.textContent = "Mega Hug Delivered! (Hold Again)";
+          if (hugMsg) hugMsg.textContent = "MEGA HUG DELIVERED! Wrapping my mera cutu in the biggest, warmest squeeze!";
+          if (hugAnimBox) hugAnimBox.classList.remove("hidden");
+          playChime();
+          const rect = megaHugBtn.getBoundingClientRect();
+          spawnBurst(rect.left + rect.width / 2, rect.top, 22);
+          markPageComplete("view-hugs-flowers");
+          addToKeepsakeBag("Mega Hug x3");
+          sendUpdate("Mega Hug!", `${cfg.herName || "She"} charged a 100% MEGA HUG! Hugs: ${hugs} | Bouquets: ${flowers}`);
+        }
+      }, 65);
+    };
+
+    megaHugBtn.addEventListener("pointerdown", startMegaCharge);
+    megaHugBtn.addEventListener("pointerup", stopMegaCharge);
+    megaHugBtn.addEventListener("pointerleave", stopMegaCharge);
+    megaHugBtn.addEventListener("pointercancel", stopMegaCharge);
   }
 
   const flowerBtn = document.getElementById("flower-btn");
@@ -1037,6 +1144,152 @@
   if (asciiNextBtn) {
     asciiNextBtn.addEventListener("click", () => startRandomAsciiScene(true));
   }
+
+  // ============================================================
+  // INTERFACE 10: Scratch-Off Love Card (20+ Random Promises)
+  // ============================================================
+  const scratchPromises = [
+    "Promise: I will always listen to every tiny detail of your day, mera cutu.",
+    "Promise: Anytime you need a late-night call to fall asleep, I am right there.",
+    "Promise: Unlimited patience, unlimited affection, zero expiration date.",
+    "Promise: I'll keep surprising my cutiepie on completely ordinary days.",
+    "Promise: You never have to overthink alone, my pyara bachha.",
+    "Promise: Movie nights are always your pick whenever you want one.",
+    "Promise: I'll always hype you up and remind you how amazing you are.",
+    "Promise: Counting every mile until I get to hold your hand for real.",
+    "Promise: Soft forehead kisses and warm hugs saved just for my sonu.",
+    "Promise: Even on my busiest days, you will always have my time, babu.",
+    "Promise: I'll never get tired of hearing your laugh on call.",
+    "Promise: You are always safe, heard, and adored with me, betu.",
+    "Promise: One day we won't have to say goodnight over a phone screen.",
+    "Promise: Whenever you miss me, one text and I'm calling you right away.",
+    "Promise: I'll always choose my kuchupuchu, on good days and hard days.",
+    "Promise: Fresh virtual flowers whenever you need a little sunshine.",
+    "Promise: My pookie bachha gets 100% of my loyalty and warmth forever.",
+    "Promise: No matter the distance, you will never feel alone.",
+    "Promise: I'll always appreciate your cute little smiles and effort.",
+    "Promise: Forever cheering the loudest for you, mera cutu."
+  ];
+  const scratchCanvas = document.getElementById("scratch-canvas");
+  const scratchSecretEl = document.getElementById("scratch-secret");
+  const scratchRevealBtn = document.getElementById("scratch-reveal-btn");
+  let scratchDone = false;
+
+  if (scratchCanvas && scratchSecretEl) {
+    const pickedPromise = pickRandom(scratchPromises, scratchPromises[0]);
+    scratchSecretEl.textContent = pickedPromise;
+    const sCtx = scratchCanvas.getContext("2d");
+
+    function initScratchFoil() {
+      const grad = sCtx.createLinearGradient(0, 0, 320, 170);
+      grad.addColorStop(0, "#f7d794");
+      grad.addColorStop(0.5, "#f5cd79");
+      grad.addColorStop(1, "#f3a683");
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, 320, 170);
+      sCtx.fillStyle = "#3d2c2e";
+      sCtx.font = "bold 20px sans-serif";
+      sCtx.textAlign = "center";
+      sCtx.fillText("Scratch Here!", 160, 92);
+    }
+    initScratchFoil();
+
+    function finishScratch() {
+      if (scratchDone) return;
+      scratchDone = true;
+      sCtx.clearRect(0, 0, 320, 170);
+      scratchCanvas.style.pointerEvents = "none";
+      playChime();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, 18);
+      markPageComplete("view-scratch-card");
+      addToKeepsakeBag("Secret Promise Scratched");
+      sendUpdate("Scratch Card Revealed!", `${cfg.herName || "She"} scratched: "${pickedPromise}"`);
+    }
+
+    let isScratching = false;
+    let scratchMoves = 0;
+
+    function scratchAt(clientX, clientY) {
+      if (scratchDone) return;
+      const rect = scratchCanvas.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 320;
+      const y = ((clientY - rect.top) / rect.height) * 170;
+      sCtx.globalCompositeOperation = "destination-out";
+      sCtx.beginPath();
+      sCtx.arc(x, y, 22, 0, Math.PI * 2);
+      sCtx.fill();
+      scratchMoves += 1;
+      if (scratchMoves >= 26) finishScratch();
+    }
+
+    scratchCanvas.addEventListener("pointerdown", (e) => {
+      isScratching = true;
+      scratchAt(e.clientX, e.clientY);
+    });
+    scratchCanvas.addEventListener("pointermove", (e) => {
+      if (isScratching) scratchAt(e.clientX, e.clientY);
+    });
+    window.addEventListener("pointerup", () => { isScratching = false; });
+    if (scratchRevealBtn) scratchRevealBtn.addEventListener("click", finishScratch);
+  }
+
+  // ============================================================
+  // INTERFACE 11: Open When Mini Envelopes (20+ Random Letters)
+  // ============================================================
+  const openWhenLetters = {
+    sad: [
+      "Hey mera cutu, wrap yourself in a blanket right now and call me. You don't have to carry anything alone.",
+      "I wish I could wipe every tear and give my pyara bachha the tightest hug right now. I'm right here.",
+      "Bad days are temporary, but my love for my cutiepie is permanent. Let me cheer you up on call.",
+      "Take a slow breath for me, babu. Tell me everything or nothing at all, I just want to be with you.",
+      "Sending the gentlest forehead kiss to my sonu. You're stronger than you know and so deeply loved."
+    ],
+    sleepy: [
+      "Close those pretty eyes, my sleepy pookie bachha. Imagine I'm right there holding your hand.",
+      "Go get cozy, put me on speaker, and fall asleep while I talk softly to you.",
+      "Goodnight, mera cutu. Dream of cute things and wake up knowing someone adores you endlessly.",
+      "Sleep well, my betu. Tomorrow is another day of me spoiling you with attention.",
+      "Rest your head, kuchupuchu. Sending a soft lullaby vibe and a gentle forehead kiss."
+    ],
+    miss: [
+      "I miss you ten times more, mera cutu! Call me right this second so I can see your face.",
+      "Every time you miss me, remember I'm probably staring at my phone waiting for your text too.",
+      "Distance is only temporary, cutiepie. Until then, let's hop on video call right now.",
+      "Missing my sonu's voice so much! Send me a hi or hit call, I'm all yours.",
+      "Even miles apart, my heart is sitting right next to my pyara bachha."
+    ],
+    smile: [
+      "YES! Keep that gorgeous smile right there, mera cutu! It literally fixes my entire day.",
+      "Seeing my pookie bachha happy makes me happy happy happy!",
+      "Hold onto that good mood, babu! Tell me what made you smile so I can smile too.",
+      "Your smile is my favorite sight in the whole world, cutiepie. Never stop glowing!",
+      "Screenshot that smile in your heart because you deserve all the happiness, betu."
+    ]
+  };
+  const miniEnvBtns = document.querySelectorAll(".mini-env-btn");
+  const openWhenLetter = document.getElementById("open-when-letter");
+  const openWhenText = document.getElementById("open-when-text");
+
+  miniEnvBtns.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      miniEnvBtns.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const key = btn.getAttribute("data-open");
+      const list = openWhenLetters[key] || openWhenLetters.miss;
+      const letter = pickRandom(list, list[0]);
+      if (openWhenText) openWhenText.textContent = letter;
+      if (openWhenLetter) {
+        openWhenLetter.classList.remove("hidden", "pop");
+        void openWhenLetter.offsetWidth;
+        openWhenLetter.classList.add("pop");
+      }
+      playChime();
+      spawnBurst(e.clientX || window.innerWidth / 2, e.clientY || 220, 14);
+      markPageComplete("view-open-when");
+      addToKeepsakeBag(`Opened: ${btn.textContent.trim()}`);
+      sendUpdate("Open When Envelope!", `${cfg.herName || "She"} opened: ${btn.textContent.trim()}`);
+    });
+  });
 
   // ============================================================
   // SEND A MESSAGE BACK TO ME -> DEDICATED MESSAGE SENT PAGE

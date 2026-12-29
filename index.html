@@ -16,20 +16,13 @@
   <meta name="twitter:image" content="https://surprise-her.vercel.app/bouquets/pink-roses.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=21" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=22" />
   <script src="vendor/lucide.min.js"></script>
 </head>
 <body>
-  <!-- Floating ambient background icons -->
-  <div class="bg-decorations" aria-hidden="true">
-    <span class="float-shape s1"><i data-lucide="cloud"></i></span>
-    <span class="float-shape s2"><i data-lucide="sparkles"></i></span>
-    <span class="float-shape s3"><i data-lucide="flower-2"></i></span>
-    <span class="float-shape s4"><i data-lucide="heart"></i></span>
-    <span class="float-shape s5"><i data-lucide="star"></i></span>
-    <span class="float-shape s6"><i data-lucide="moon"></i></span>
-  </div>
+  <!-- Gentle Falling Petals & Night Stars -->
+  <div id="petal-layer" class="bg-decorations" aria-hidden="true"></div>
 
   <!-- Particle layer for icon bursts -->
   <div id="particle-layer" aria-hidden="true"></div>
@@ -44,8 +37,16 @@
       </div>
 
       <p class="intro-tag"><i data-lucide="mail" class="icon-xs"></i> Special Delivery</p>
-      <h1 class="intro-title">Hey <span data-bind="herName">Mera Cutu</span>!</h1>
+      <h1 id="intro-greeting" class="intro-title">Hey <span data-bind="herName">Mera Cutu</span>!</h1>
       <p id="intro-sub" class="intro-sub">Someone who adores you packed a brand new bundle of surprises inside every time you open this.</p>
+
+      <!-- Wax-Sealed Envelope Animation -->
+      <div id="envelope-wrap" class="envelope-wrap" aria-hidden="true">
+        <div class="env-back"></div>
+        <div class="env-letter">For Mera Cutu</div>
+        <div class="env-flap"></div>
+        <div class="env-seal"><i data-lucide="heart" class="icon-xs icon-fill-pink"></i></div>
+      </div>
 
       <button id="open-envelope-btn" class="envelope-btn">
         <i data-lucide="mail-open" class="icon-md"></i>
@@ -61,10 +62,16 @@
         <i data-lucide="heart" class="icon-xs icon-fill-pink"></i>
         <span>Made with love, All <span data-bind="yourName">Yours</span></span>
       </div>
-      <button id="sound-toggle" class="sound-btn" aria-label="Toggle cute sound effects" title="Toggle cute sounds">
-        <i data-lucide="volume-2" class="icon-sm"></i>
-        <span>Sounds On</span>
-      </button>
+      <div class="top-controls">
+        <button id="theme-toggle" class="sound-btn" aria-label="Toggle cozy night mode" title="Toggle Night Mode">
+          <i data-lucide="moon" class="icon-sm"></i>
+          <span>Night Mode</span>
+        </button>
+        <button id="sound-toggle" class="sound-btn" aria-label="Toggle cute sound effects" title="Toggle cute sounds">
+          <i data-lucide="volume-2" class="icon-sm"></i>
+          <span>Sounds On</span>
+        </button>
+      </div>
     </div>
 
     <!-- INTERFACE 1: Virtual Hugs & Flower Bouquet -->
@@ -88,6 +95,13 @@
             <span>Send Virtual Flowers</span>
             <i data-lucide="flower-2" class="icon-sm"></i>
           </button>
+        </div>
+        <div class="mega-hug-wrap">
+          <button id="mega-hug-btn" type="button" class="secondary-btn mega-hug-btn">
+            <i data-lucide="heart" class="icon-sm icon-fill-pink"></i>
+            <span id="mega-hug-label">Hold for a Mega Hug (0%)</span>
+          </button>
+          <div class="mega-hug-track"><div id="mega-hug-fill" class="mega-hug-fill"></div></div>
         </div>
         <p class="hug-counter">
           Hugs sent: <strong id="hug-count">0</strong> · Bouquets sent: <strong id="flower-count">0</strong>
@@ -302,6 +316,47 @@
       </div>
     </section>
 
+    <!-- INTERFACE 10: Scratch-Off Love Card -->
+    <section id="view-scratch-card" class="surprise-view card scratch-section scrapbook-card hidden">
+      <img src="stickers/tape-3.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-2.webp" alt="" class="corner-sticker sticker-top-left" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="sparkles"></i></span>
+        <h2>Scratch to Reveal Your Secret Promise</h2>
+        <p>Rub your finger or mouse across the gold foil card!</p>
+      </div>
+      <div class="scratch-stage">
+        <div class="scratch-card-wrap">
+          <div id="scratch-secret" class="scratch-secret handwritten-text"></div>
+          <canvas id="scratch-canvas" class="scratch-canvas" width="320" height="170"></canvas>
+        </div>
+        <button id="scratch-reveal-btn" type="button" class="secondary-btn mini-btn">
+          <i data-lucide="eye" class="icon-xs"></i>
+          <span>Reveal Instantly</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- INTERFACE 11: Open When Mini Envelopes -->
+    <section id="view-open-when" class="surprise-view card open-when-section scrapbook-card hidden">
+      <img src="stickers/tape-5.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-4.webp" alt="" class="corner-sticker sticker-bottom-left" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="mail-open"></i></span>
+        <h2>Open When Envelopes</h2>
+        <p>Tap any sealed envelope to read a handwritten letter from me!</p>
+      </div>
+      <div id="open-when-grid" class="open-when-grid">
+        <button type="button" class="mini-env-btn" data-open="sad"><i data-lucide="cloud-rain" class="icon-sm"></i><span>Open when sad</span></button>
+        <button type="button" class="mini-env-btn" data-open="sleepy"><i data-lucide="moon" class="icon-sm"></i><span>Open when sleepy</span></button>
+        <button type="button" class="mini-env-btn" data-open="miss"><i data-lucide="heart" class="icon-sm"></i><span>Open when missing me</span></button>
+        <button type="button" class="mini-env-btn" data-open="smile"><i data-lucide="sun" class="icon-sm"></i><span>Open when smiling</span></button>
+      </div>
+      <div id="open-when-letter" class="note-card handwritten-text hidden" aria-live="polite">
+        <p id="open-when-text"></p>
+      </div>
+    </section>
+
     <!-- Send a Message Back -->
     <section id="message-card" class="card message-card hidden">
       <div id="keepsake-bag" class="keepsake-bag hidden">
@@ -359,8 +414,8 @@
     </footer>
   </main>
 
-  <script src="config.js?v=21"></script>
-  <script src="ascii-scenes.js?v=21"></script>
-  <script src="script.js?v=21"></script>
+  <script src="config.js?v=22"></script>
+  <script src="ascii-scenes.js?v=22"></script>
+  <script src="script.js?v=22"></script>
 </body>
 </html>
