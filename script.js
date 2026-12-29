@@ -295,7 +295,8 @@
     "view-bubbles",
     "view-question",
     "view-gift-box",
-    "view-spin-wheel"
+    "view-spin-wheel",
+    "view-ascii-art"
   ];
   const PACKAGE_SIZE = 3;
   const QUEUE_KEY = "gf_surprise_queue_v2";
@@ -375,6 +376,9 @@
       if (el) el.classList.toggle("hidden", id !== pageId);
     });
     updateNavState();
+    if (pageId === "view-ascii-art" && typeof startRandomAsciiScene === "function") {
+      startRandomAsciiScene(false);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -865,6 +869,55 @@
         sendUpdate("Date Wheel Spin!", `${cfg.herName || "She"} spun: ${picked}`);
       }, 3000);
     });
+  }
+
+  // ============================================================
+  // INTERFACE 9: Animated ASCII Art (54 Random Scenes)
+  // ============================================================
+  const asciiScenes = Array.isArray(window.ASCII_SCENES) ? window.ASCII_SCENES : [];
+  let asciiQueue = [];
+  let asciiTimer = null;
+  let asciiFrameIdx = 0;
+  let currentAscii = null;
+
+  const asciiTitleEl = document.getElementById("ascii-title");
+  const asciiCaptionEl = document.getElementById("ascii-caption");
+  const asciiCanvasEl = document.getElementById("ascii-canvas");
+  const asciiNextBtn = document.getElementById("ascii-next-btn");
+
+  function startRandomAsciiScene(fromButton = false) {
+    if (!asciiScenes.length || !asciiCanvasEl) return;
+    if (asciiTimer) {
+      clearInterval(asciiTimer);
+      asciiTimer = null;
+    }
+
+    if (asciiQueue.length === 0) {
+      asciiQueue = [...asciiScenes].sort(() => Math.random() - 0.5);
+    }
+    currentAscii = asciiQueue.pop();
+    asciiFrameIdx = 0;
+
+    if (asciiTitleEl) asciiTitleEl.textContent = currentAscii.title;
+    if (asciiCaptionEl) asciiCaptionEl.textContent = currentAscii.caption;
+    asciiCanvasEl.textContent = currentAscii.frames[0] || "";
+
+    asciiTimer = setInterval(() => {
+      if (!currentAscii || !currentAscii.frames.length) return;
+      asciiFrameIdx = (asciiFrameIdx + 1) % currentAscii.frames.length;
+      asciiCanvasEl.textContent = currentAscii.frames[asciiFrameIdx];
+    }, 380);
+
+    markPageComplete("view-ascii-art");
+    addToKeepsakeBag(`ASCII: ${currentAscii.title}`);
+    if (fromButton) {
+      playPop();
+      sendUpdate("ASCII Scene!", `${cfg.herName || "She"} watched ASCII art: ${currentAscii.title}`);
+    }
+  }
+
+  if (asciiNextBtn) {
+    asciiNextBtn.addEventListener("click", () => startRandomAsciiScene(true));
   }
 
   // ============================================================

@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
   <script src="vendor/lucide.min.js"></script>
 </head>
 <body>
@@ -283,6 +283,25 @@
       </div>
     </section>
 
+    <!-- INTERFACE 9: Animated ASCII Art -->
+    <section id="view-ascii-art" class="surprise-view card ascii-section scrapbook-card hidden">
+      <img src="stickers/tape-4.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+      <img src="stickers/sticker-3.webp" alt="" class="corner-sticker sticker-top-left" aria-hidden="true" />
+      <img src="stickers/sticker-6.webp" alt="" class="corner-sticker sticker-top-right-tilt" aria-hidden="true" />
+      <div class="section-header">
+        <span class="section-icon"><i data-lucide="sparkles"></i></span>
+        <h2 id="ascii-title">Tiny ASCII Magic</h2>
+        <p id="ascii-caption">A little animated scene drawn just for you.</p>
+      </div>
+      <div class="ascii-stage">
+        <pre id="ascii-canvas" class="ascii-canvas" aria-live="polite"></pre>
+        <button id="ascii-next-btn" type="button" class="secondary-btn mini-btn">
+          <i data-lucide="refresh-cw" class="icon-xs"></i>
+          <span>Watch Another Animation</span>
+        </button>
+      </div>
+    </section>
+
     <!-- Send a Message Back -->
     <section id="message-card" class="card message-card hidden">
       <div id="keepsake-bag" class="keepsake-bag hidden">
@@ -341,7 +360,8 @@
     </footer>
   </main>
 
-  <script src="config.js?v=17"></script>
-  <script src="script.js?v=17"></script>
+  <script src="config.js?v=18"></script>
+  <script src="ascii-scenes.js?v=18"></script>
+  <script src="script.js?v=18"></script>
 </body>
 </html>
