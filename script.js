@@ -929,7 +929,6 @@
   const messageCard = document.getElementById("message-card");
   const messageSentView = document.getElementById("view-message-sent");
   const sentPreview = document.getElementById("sent-preview");
-  const deliveryStatus = document.getElementById("delivery-status");
   const sentRomanticMsg = document.getElementById("sent-romantic-msg");
   const sendAnotherBtn = document.getElementById("send-another-btn");
 
@@ -985,7 +984,6 @@
     if (pageNav) pageNav.classList.add("hidden");
 
     if (sentPreview) sentPreview.textContent = `Your note: "${msg}"`;
-    if (deliveryStatus) deliveryStatus.textContent = "Sending to my phone...";
     if (sentRomanticMsg) sentRomanticMsg.textContent = nextRomanticReply();
     if (messageSentView) messageSentView.classList.remove("hidden");
     replyInput.value = "";
@@ -993,12 +991,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
     spawnBurst(window.innerWidth / 2, window.innerHeight / 3, 22, ["heart", "sparkles", "flower-2", "star"]);
 
-    const ok = await sendUpdate(`Note from ${cfg.herName || "Her"}`, msg);
-    if (deliveryStatus) {
-      deliveryStatus.textContent = ok
-        ? "Delivered straight to my phone!"
-        : "Saved in this tab (connect server or Vercel for phone alerts)";
-    }
+    await sendUpdate(`Note from ${cfg.herName || "Her"}`, msg);
     if (replySendBtn) replySendBtn.disabled = false;
   }
 
