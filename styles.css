@@ -542,6 +542,11 @@ body.night-mode .petal {
 }
 
 .intro-tag {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   background: var(--bg-blush);
   border: 2px solid var(--border-dark);
   border-radius: 999px;
