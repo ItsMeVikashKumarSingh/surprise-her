@@ -1,445 +1,198 @@
-// 54 Animated ASCII Scenes (Flowers, Eyes, Butterflies, Gardens, Hearts, Cozy Nature)
+// Large, Detailed Animated ASCII Art Scenes (Flowers, Eyes, Butterflies, Gardens, Hearts, Night Skies)
 window.ASCII_SCENES = [
   {
     title: "Blooming Rose",
-    caption: "A fresh rose blooming slowly for mera cutu.",
+    caption: "A detailed rose blooming slowly just for mera cutu.",
     frames: [
-      "      _.._      \n    .'    '.    \n   /   ()   \\   \n   \\  '--'  /   \n    '.    .'    \n      |  |      \n     /|  |\\     \n      |  |      ",
-      "     _...._     \n   .'  ()  '.   \n  /  (    )  \\  \n  \\   '--'   /  \n   '.      .'   \n     \\|  |/     \n      |  |      \n     /|  |\\     ",
-      "    _..--.._    \n  .'  (())  '.  \n /  ((    ))  \\ \n \\   '----'   / \n  '.        .'  \n    \\ |  | /    \n     \\|  |/     \n      |  |      "
+      "                 _.._                 \n               .'    '.               \n              /   ()   \\              \n             |  (    )  |             \n              \\  '--'  /              \n               '.    .'               \n                 |  |                 \n            .---.|  |.---.            \n           (     \\  /     )           \n            '---' || '---'            \n                  ||                  \n                 /||\\                 ",
+      "                _...._                \n              .'  ()  '.              \n             /  (    )  \\             \n            |  ((    ))  |            \n             \\   '--'   /             \n              '.      .'              \n                \\|  |/                \n           .----.|  |.----.           \n          (      \\  /      )          \n           '----' || '----'           \n                  ||                  \n                 /||\\                 ",
+      "              _..----.._              \n            .'  ((()))  '.            \n           /   ((    ))   \\           \n          |   (((    )))   |          \n           \\    '----'    /           \n            '.          .'            \n              \\  |  |  /              \n          .----\\ |  | /----.          \n         (      \\|  |/      )         \n          '-----' || '-----'          \n                  ||                  \n                 /||\\                 "
     ]
   },
   {
-    title: "Fluttering Butterfly",
-    caption: "Flapping wings right over to my cutiepie.",
+    title: "Monarch Butterfly",
+    caption: "Flapping delicate wings straight to my cutiepie.",
     frames: [
-      "  _   _  \n ( \\ / ) \n  ) X (  \n (_/ \\_) ",
-      "  \\ | /  \n  - X -  \n  / | \\  \n   '|'   ",
-      " .-' '-. \n(  \\ /  )\n )  X  ( \n(  / \\  )\n '-._.-' "
+      "       _.._              _.._       \n     .'    '.          .'    '.     \n    /   ()   \\  \\  /  /   ()   \\    \n   |   (  )   \\  \\/  /   (  )   |   \n   |    '--'   \\ || /   '--'    |   \n    \\          / || \\          /    \n     '.___..--'  ||  '--..___.'     \n        /   .-.  ||  .-.   \\        \n       |   (   ) || (   )   |       \n        \\   '-'  ||  '-'   /        \n         '._____.'\\'._____.'        ",
+      "           _.._      _.._           \n         .'    '.  .'    '.         \n        /   ()   \\/   ()   \\        \n       |   (  )  ||  (  )   |       \n       |    '--' || '--'    |       \n        \\        ||        /        \n         '.___.-'||'-.___.'         \n            / .-.||.-. \\            \n           | (  )||  ( ) |           \n            \\ '-'||'-' /            \n             '.__||__.'             "
     ]
   },
   {
-    title: "Blinking Sweet Eyes",
-    caption: "Looking right at you with so much love.",
+    title: "Sweet Blinking Eyes",
+    caption: "Looking at you with all the affection in the world.",
     frames: [
-      "  .---.     .---.  \n /  _  \\   /  _  \\ \n|  (o)  | |  (o)  |\n \\     /   \\     / \n  '---'     '---'  \n        \\_/        ",
-      "  .---.     .---.  \n /     \\   /     \\ \n|  ---  | |  ---  |\n \\     /   \\     / \n  '---'     '---'  \n        \\_/        ",
-      "  .---.     .---.  \n /  _  \\   /  _  \\ \n|  (o)  | |  (o)  |\n \\     /   \\     / \n  '---'     '---'  \n      \\_____/      "
+      "      .---------..          ..---------.      \n    .'   _..._    '.      .'    _..._   '.    \n   /   .'     '.    \\    /    .'     '.   \\   \n  |   /  .---.  \\   |    |   /  .---.  \\   |  \n  |  |  | (@) |  |  |    |  |  | (@) |  |  |  \n  |   \\  '---'  /   |    |   \\  '---'  /   |  \n   \\   '._____.'   /      \\   '._____.'   /   \n    '.           .'        '.           .'    \n      '---------'            '---------'      \n                  \\________/                  ",
+      "      .---------..          ..---------.      \n    .'             '.      .'             '.    \n   /                 \\    /                 \\   \n  |   _____________   |  |   _____________   |  \n  |  (_____________)  |  |  (_____________)  |  \n  |                   |  |                   |  \n   \\                 /    \\                 /   \n    '.             .'      '.             .'    \n      '-----------'          '-----------'      \n                  \\________/                  ",
+      "      .---------..          ..---------.      \n    .'   _..._    '.      .'    _..._   '.    \n   /   .'     '.    \\    /    .'     '.   \\   \n  |   /  .---.  \\   |    |   /  .---.  \\   |  \n  |  |  | (*) |  |  |    |  |  | (*) |  |  |  \n  |   \\  '---'  /   |    |   \\  '---'  /   |  \n   \\   '._____.'   /      \\   '._____.'   /   \n    '.           .'        '.           .'    \n      '---------'            '---------'      \n                 \\__________/                 "
     ]
   },
   {
-    title: "Heart Eyes",
-    caption: "Literally my eyes every time you smile on call.",
+    title: "Heart Eyes Gaze",
+    caption: "Literally me every single time you smile on video call.",
     frames: [
-      "  .---.     .---.  \n / v v \\   / v v \\ \n| (   ) | | (   ) |\n \\  v  /   \\  v  / \n  '---'     '---'  \n      \\_____/      ",
-      "  .---.     .---.  \n / V V \\   / V V \\ \n| (   ) | | (   ) |\n \\  V  /   \\  V  / \n  '---'     '---'  \n     \\_______/     "
+      "      .---------..          ..---------.      \n    .'  _   _     '.      .'     _   _  '.    \n   /   / \\ / \\      \\    /      / \\ / \\   \\   \n  |   |   v   |      |  |      |   v   |   |  \n  |    \\     /       |  |       \\     /    |  \n  |     \\   /        |  |        \\   /     |  \n   \\     \\ /        /    \\        \\ /     /   \n    '.    v       .'      '.       v    .'    \n      '---------'            '---------'      \n                 \\__________/                 ",
+      "   *  .---------..          ..---------.  *   \n    .'  _   _     '.      .'     _   _  '.    \n   /   / \\ / \\      \\    /      / \\ / \\   \\   \n  |   |   V   |      |  |      |   V   |   |  \n  |    \\     /       |  |       \\     /    |  \n  |     \\   /        |  |        \\   /     |  \n   \\     \\ /        /    \\        \\ /     /   \n    '.    V       .'      '.       V    .'    \n      '---------'            '---------'      \n                \\____________/                "
     ]
   },
   {
-    title: "Secret Garden",
-    caption: "A tiny pastel garden growing just for you.",
+    title: "Secret Flower Garden",
+    caption: "A whole pastel garden blooming just for mera cutu.",
     frames: [
-      "   @       *       @   \n  /|\\     /|\\     /|\\  \n   |   .   |   .   |   \n_\\_|/_/_\\|/_/_\\|/_/_\\|/_",
-      "  (@)     (*)     (@)  \n  \\|/     \\|/     \\|/  \n   |   *   |   *   |   \n_\\_|/_/_\\|/_/_\\|/_/_\\|/_"
+      "     *         _.._             _.._        *     \n             .' () '.         .' () '.            \n   (\\ /)    /  (  )  \\   *   /  (  )  \\    (\\ /)  \n   ( . .)   \\   '--' /       \\   '--' /    (. . ) \n    ||       '.____.'         '.____.'       ||   \n   /||\\        ||               ||          /||\\  \n    ||    .---.||.---.     .---.||.---.      ||   \n____||___(_____||_____)___(_____||_____)_____||___",
+      "     +         _.._             _.._        +     \n             .'(())'.         .'(())'.            \n   (\\/)     / ((  )) \\   +   / ((  )) \\     (\\/)  \n   ( ^.^)   \\  '--'  /       \\  '--'  /    (^.^ ) \n    ||       '.____.'         '.____.'       ||   \n   /||\\        ||               ||          /||\\  \n    ||    .---.||.---.     .---.||.---.      ||   \n____||___(_____||_____)___(_____||_____)_____||___"
+    ]
+  },
+  {
+    title: "Beating Heart",
+    caption: "Every single beat belongs to my pookie bachha.",
+    frames: [
+      "       .:::::::.       .:::::::.       \n     .:::::::::::.   .:::::::::::.     \n    ::::::::::::::: :::::::::::::::    \n    :::::::::::::::::::::::::::::::    \n    ':::::::::::::::::::::::::::::'    \n     ':::::::::::::::::::::::::::'     \n       ':::::::::::::::::::::::'       \n         ':::::::::::::::::::'         \n           ':::::::::::::::'           \n             ':::::::::::'             \n               ':::::::'               \n                 ':::'                 ",
+      "    *  .::::::::.     .::::::::.  *    \n     .::::::::::::. .::::::::::::.     \n    :::::::::::::::::::::::::::::::    \n    :::::::::::::::::::::::::::::::    \n    ':::::::::::::::::::::::::::::'    \n     ':::::::::::::::::::::::::::'     \n       ':::::::::::::::::::::::'       \n     +   ':::::::::::::::::::'   +     \n           ':::::::::::::::'           \n             ':::::::::::'             \n               ':::::::'               \n                 ':::'                 "
+    ]
+  },
+  {
+    title: "Glasses Cat",
+    caption: "Your favorite cute cat sending a soft hello.",
+    frames: [
+      "          /\\___/\\           \n         /       \\          \n        |  (o) (o) |        \n        |   ==^==  |        \n         \\  \\___/ /         \n        .-'-------'-.       \n       /   |     |   \\      \n      |    |     |    |     \n       \\___|_____|___/      \n         (_)     (_)        ",
+      "          /\\___/\\           \n         /  _   _\\          \n        | [o]-[o] |         \n        |   ==w== |         \n         \\  \\___/ /         \n        .-'-------'-.       \n       /   |  <3 |   \\      \n      |    |     |    |     \n       \\___|_____|___/      \n         (_)     (_)        ",
+      "          /\\___/\\           \n         /       \\          \n        |  (^) (^) |        \n        |   ==^==  |        \n         \\  \\___/ /         \n        .-'-------'-.       \n       /   |     |   \\      \n      |    |     |    |     \n       \\___|_____|___/      \n         (_)     (_)        "
     ]
   },
   {
     title: "Swaying Sunflower",
     caption: "Always turning toward your sunshine, sonu.",
     frames: [
-      "    \\ | /    \n  -- (O) --  \n    / | \\    \n      |      \n     /|      \n      |      ",
-      "     \\ | /   \n   -- (O) -- \n     / | \\   \n       |     \n      /|     \n       |     ",
-      "   \\ | /     \n -- (O) --   \n   / | \\     \n     |       \n    /|       \n     |       "
+      "           \\  |  |  /           \n        '.  \\ |  | /  .'        \n      --  '.(      ).'  --      \n    --     ( ( () ) )     --    \n      --  .'(      )'.  --      \n        .'  / |  | \\  '.        \n           /  |  |  \\           \n              |  |              \n         .---.|  |.---.         \n        (     \\  /     )        \n         '---' || '---'         \n               ||               ",
+      "            \\ |  |  /           \n         '.  \\|  | /  .'        \n       --  '.(      ).'  --     \n     --     ( ( () ) )     --   \n       --  .'(      )'.  --     \n         .'  / |  |\\  '.        \n            /  |  | \\           \n               |  |             \n          .---.|  |.---.        \n         (     \\  /     )       \n          '---' || '---'        \n                ||              "
     ]
   },
   {
-    title: "Beating Heart",
-    caption: "Every beat is thinking about my bachha.",
+    title: "Starry Crescent Night",
+    caption: "Looking up at the exact same night sky together.",
     frames: [
-      "  .:::.   .:::.  \n :::::::.::::::: \n ::::::::::::::: \n ':::::::::::::' \n   ':::::::::'   \n     ':::::'     \n       ':'       ",
-      " .::::.   .::::. \n:::::::::::::::::\n:::::::::::::::::\n':::::::::::::::'\n  ':::::::::::'  \n    ':::::::'    \n      ':::'      "
+      "    *          .          _.._          *    \n         +              .'  .'     .         \n   .                   /   /                 \n          *           |   |        +         \n                      |   |             .    \n     .        *        \\   \\     *           \n                        '._.'                \n  ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~  ",
+      "    .          *          _.._          .    \n         .              .'  .'     +         \n   *                   /   /                 \n          +           |   |        *         \n                      |   |             *    \n     *        .        \\   \\     .           \n                        '._.'                \n  ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~  "
     ]
   },
   {
-    title: "Playful Wink",
-    caption: "Sending a cute wink to my pookie bachha.",
+    title: "Sealed Love Letter",
+    caption: "Opening a secret handwritten note just for you.",
     frames: [
-      "   ( o )   ( o )   \n         v         \n      \\_____/      ",
-      "   ( o )   ( - )   \n         v         \n      \\_____/      ",
-      "   ( o )   ( ^ )   \n         v         \n     \\_______/     "
+      "    .-----------------------------------.    \n    |\\                                 /|    \n    | \\                               / |    \n    |  \\                             /  |    \n    |   \\           ( <3 )          /   |    \n    |    '-------------------------'    |    \n    |                                   |    \n    |         For Mera Cutu             |    \n    '-----------------------------------'    ",
+      "            .-------------------.            \n           /     I Adore You     \\           \n          |   -----------------   |          \n    .-----|-----------------------|-----.    \n    |\\    |    Always Yours <3    |    /|    \n    | \\   '-----------------------'   / |    \n    |  \\                             /  |    \n    |   '---------------------------'   |    \n    '-----------------------------------'    "
     ]
   },
   {
-    title: "Cherry Blossom Drift",
-    caption: "Soft petals floating across the miles.",
+    title: "Two Dancing Butterflies",
+    caption: "Two little butterflies flying side by side.",
     frames: [
-      "  *     .      *   \n     *     .       \n  .     *      .   \n        |          \n   ~ ~ ~|~ ~ ~     ",
-      "     *     .    *  \n  .     *     .    \n     .     *     . \n        |          \n   ~ ~ ~|~ ~ ~     "
+      "    _.._    _.._             _.._    _.._    \n  .'    \\  /    '.         .'    \\  /    '.  \n  |  ()  ||  ()  |   *     |  ()  ||  ()  |  \n  '.____.'\\'.____.'        '.____.'\\'.____.' \n     / .-.||.-. \\             / .-.||.-. \\   \n    | (  )||  ( ) |          | (  )||  ( ) | \n     \\ '-'||'-' /             \\ '-'||'-' /   ",
+      "      _.._  _.._               _.._  _.._    \n    .'    \\/    '.     +     .'    \\/    '.  \n    |  () || ()  |           |  () || ()  |  \n    '.___.'\\'.___.'          '.___.'\\'.___.' \n       / .||. \\                 / .||. \\     \n      | ( || ) |               | ( || ) |    \n       \\ '-||-' /               \\ '-||-' /   "
     ]
   },
   {
-    title: "Two Butterflies",
-    caption: "Two little butterflies dancing together.",
+    title: "Cherry Blossom Tree",
+    caption: "Soft pink petals drifting down in slow motion.",
     frames: [
-      " (\\/)         (\\/) \n  )(           )(  \n (/\\)         (/\\) ",
-      "  \\/           \\/  \n  --           --  \n  /\\           /\\  ",
-      " (\\/)   .~.   (\\/) \n  )(   (   )   )(  \n (/\\)   '-'   (/\\) "
+      "          _..--.._     _..--.._          \n       .'  *    .  '.'  .    *  '.       \n      /  .    *    .  *    .    * \\      \n      \\    *    .    *    .    *  /      \n       '._   .    *    .    *  _.'       \n           '--.._  |  |  _..--'          \n      *          | |  | |         .      \n          .      | |  | |   *            \n   ~ ~ ~ ~ ~ ~ ~/  |  |  \\~ ~ ~ ~ ~ ~ ~  ",
+      "          _..--.._     _..--.._          \n       .'  .    *  '.'  *    .  '.       \n      /  *    .    *  .    *    . \\      \n      \\    .    *    .    *    .  /      \n       '._   *    .    *    .  _.'       \n           '--.._  |  |  _..--'          \n      .          | |  | |         *      \n          *      | |  | |   .            \n   ~ ~ ~ ~ ~ ~ ~/  |  |  \\~ ~ ~ ~ ~ ~ ~  "
     ]
   },
   {
-    title: "Tulip Breeze",
-    caption: "Fresh tulips swaying in the morning air.",
+    title: "Cozy Bunny Hug",
+    caption: "A soft bunny waving its ears for my pyara bachha.",
     frames: [
-      "  (\\/)   (\\/)   (\\/) \n   ||     ||     ||  \n  /||\\   /||\\   /||\\ \n___||_____||_____||__",
-      "   (\\/)   (\\/)   (\\/)\n    ||     ||     || \n   /||\\   /||\\   /||\\\n___||_____||_____||__"
+      "          (\\(\\           \n          ( -.-)         \n          o_(\")(\")       \n        .----------.     \n       /   <3  <3   \\    \n      |  Warm Hugs   |   \n       \\____________/    ",
+      "          (\\ /)          \n          ( ^.^)         \n          o_(\")(\")       \n        .----------.     \n       /   *    *   \\    \n      |  Just For U  |   \n       \\____________/    "
     ]
   },
   {
-    title: "Sleepy Eyes",
-    caption: "For when my pyara bachha gets sleepy on call.",
+    title: "Lotus on Rippling Water",
+    caption: "Calm, peaceful, and blooming gently on the pond.",
     frames: [
-      "  .---.     .---.  \n |  _  |   |  _  | \n  '---'     '---'  \n      z  Z  z      ",
-      "  .---.     .---.  \n | --- |   | --- | \n  '---'     '---'  \n    z  Z  z  Z     "
+      "              /\\   /\\              \n            .'  \\ /  '.            \n           /  .  |  .  \\           \n          |  (  (@)  )  |          \n           \\  '._|_.'  /           \n         ~ ~ ~ ~ ~ ~ ~ ~ ~         \n       ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~       ",
+      "              /\\   /\\              \n            .'  \\ /  '.            \n           /  *  |  *  \\           \n          |  (  (*)  )  |          \n           \\  '._|_.'  /           \n       ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~       \n         ~ ~ ~ ~ ~ ~ ~ ~ ~         "
     ]
   },
   {
-    title: "Sparkle Gaze",
-    caption: "You are literally magic, kuchupuchu.",
+    title: "Fireworks for Cutiepie",
+    caption: "Lighting up the sky just because you're mine.",
     frames: [
-      " *  .---.   .---.  * \n   / (*) \\ / (*) \\   \n   \\     / \\     /   \n    '---'   '---'    ",
-      " +  .---.   .---.  + \n   / (+) \\ / (+) \\   \n   \\     / \\     /   \n    '---'   '---'    "
+      "         .     *     .         \n       *   \\   |   /   *       \n     .   --  ( * )  --   .     \n       *   /   |   \\   *       \n         .     *     .         \n                               \n  *                         +  ",
+      "       +       .       +       \n     .   \\     |     /   .     \n   +   ---  (  +  )  ---   +   \n     .   /     |     \\   .     \n       +       .       +       \n   *                       *   \n      .                 .      "
     ]
   },
   {
-    title: "Daisy Meadow",
-    caption: "Picking wild daisies just to see you smile.",
+    title: "Warm Rain & Rainbow",
+    caption: "Bright pastel colors after any heavy day.",
     frames: [
-      "    _      _      _   \n  _( )_  _( )_  _( )_ \n (_ @ _)(_ @ _)(_ @ _)\n   (_)    (_)    (_)  \n    |      |      |   ",
-      "    _      _      _   \n  _(.)_  _(.)_  _(.)_ \n ( .@. )( .@. )( .@. )\n   (.)    (.)    (.)  \n    |      |      |   "
+      "          .================.          \n        .'  .------------.  '.        \n       /   /   .------.   \\   \\       \n      |   |   |        |   |   |      \n     .--.  '  .  '  .  '  '  .--.     \n   .(____).  .  '  .  '  . .(____).   ",
+      "          .================.          \n        .'  .------------.  '.        \n       /   /   .------.   \\   \\       \n      |   |   |   <3   |   |   |      \n     .--.  .  '  .  '  .  .  .--.     \n   .(____).  '  .  '  .  ' .(____).   "
     ]
   },
   {
-    title: "Glasses Cat",
-    caption: "Your favorite cute cat saying hi.",
+    title: "Cozy Tea & Steam",
+    caption: "Warm comfort for late-night talks together.",
     frames: [
-      "  /\\_/\\  \n ( o.o ) \n  > ^ <  ",
-      "  /\\_/\\  \n ([o]-[o])\n  > w <  ",
-      "  /\\_/\\  \n ( ^.^ ) \n  > ^ <  "
+      "           (   )    (   )           \n            ) (      ) (            \n           (   )    (   )           \n         .----------------.         \n         |    For Cutu    |--.      \n         |                |  |      \n         \\                /--'      \n          '--------------'          ",
+      "            ) (      ) (            \n           (   )    (   )           \n            ) (      ) (            \n         .----------------.         \n         |    For Cutu    |--.      \n         |       <3       |  |      \n         \\                /--'      \n          '--------------'          "
     ]
   },
   {
-    title: "Moon & Stars",
-    caption: "Under the exact same night sky.",
+    title: "Sky Lanterns Rising",
+    caption: "Making a quiet wish for us under the stars.",
     frames: [
-      "    *    _.._    .  \n  .    .'  .' *     \n      /   /      .  \n   *  \\   \\   *     \n       '._.'        ",
-      "    .    _.._    *  \n  *    .'  .' .     \n      /   /      *  \n   .  \\   \\   .     \n       '._.'        "
+      "      .-------.           *         \n      |   *   |      .-------.      \n      |  (*)  |      |   *   |      \n      '-------'      |  (*)  |      \n         ':'         '-------'      \n                        ':'         ",
+      "  *   .-------.      .-------.      \n      |   +   |      |   +   |      \n      |  (+)  |      |  (+)  |      \n      '-------'      '-------'      \n         ':'            ':'         \n                                    "
     ]
   },
   {
-    title: "Shooting Star",
-    caption: "Make a wish right now, mera cutu.",
+    title: "Dandelion Breeze",
+    caption: "Sending soft wishes across every mile.",
     frames: [
-      "        *          \n      .'           \n    .'             \n  .'               ",
-      "            *      \n          .'       \n        .'         \n      .'           ",
-      "                *  \n              .'   \n            .'     \n          .'       "
+      "         .-''''-.           \n       .'  *  *  '.         \n      /  *  ()  *  \\        \n      \\  *  ||  *  /        \n       '.___||___.'         \n            ||              \n           /||\\             ",
+      "         .-''''-.    .   *  \n       .'  *     '.    .    \n      /  *  ()  *  \\ *    . \n      \\  *  ||     /   *    \n       '.___||___.'         \n            ||              \n           /||\\             "
     ]
   },
   {
-    title: "Lotus Pond",
-    caption: "Calm, peaceful, and blooming on water.",
+    title: "Paper Airplane Delivery",
+    caption: "Flying a pocket full of kisses straight to you.",
     frames: [
-      "     /\\_/\\     \n   _(  *  )_   \n  (_________)  \n ~ ~ ~ ~ ~ ~ ~ ",
-      "     /\\_/\\     \n   _( * * )_   \n  (_________)  \n  ~ ~ ~ ~ ~ ~  "
+      "      /|                            \n     / |_______                     \n    /          ''--.._              \n   <__________________>             \n         *    .    *                ",
+      "                 /|                 \n                / |_______          \n               /          ''--.._   \n              <__________________>  \n          *    .    *               "
     ]
   },
   {
-    title: "Lavender Wind",
-    caption: "Gentle lavender stems dancing softly.",
+    title: "Cozy Campfire Glow",
+    caption: "Warm, safe, and right here with my bachha.",
     frames: [
-      "   .:.   .:.   \n   :|:   :|:   \n   :|:   :|:   \n    |     |    \n   /|\\   /|\\   ",
-      "    .:.   .:.  \n    :|:   :|:  \n    :|:   :|:  \n    |     |    \n   /|\\   /|\\   "
+      "             (    )             \n           (  (  )  )           \n          (  ( () )  )          \n          ( ( (  ) ) )          \n         /============\\         \n        /______________\\        ",
+      "               ()               \n           ( (    ) )           \n          (  ( () )  )          \n          ( ( (  ) ) )          \n         /============\\         \n        /______________\\        "
     ]
   },
   {
-    title: "Dandelion Wish",
-    caption: "Blowing soft wishes straight to you.",
+    title: "Teddy Bear Hug",
+    caption: "Sending the softest teddy bear squeeze right now.",
     frames: [
-      "    .-.      \n   ( * )     \n    '-'      \n     |       \n     |       ",
-      "    .-.  .   \n   ( * )   * \n    '-' .    \n     |       \n     |       ",
-      "    .-.    . \n   ( * ) *   \n    '-'    . \n     |       \n     |       "
-    ]
-  },
-  {
-    title: "Bunny Ears",
-    caption: "A tiny bunny twitching its ears for you.",
-    frames: [
-      "  (\\(\\   \n  ( -.-) \n  o_(\")(\")",
-      "  (\\ /)  \n  ( ^.^) \n  o_(\")(\")"
-    ]
-  },
-  {
-    title: "Firefly Night",
-    caption: "Tiny lights blinking in the dark garden.",
-    frames: [
-      "  *     .      *  \n     .     *      \n  .     *      .  \n~~~~~~~~~~~~~~~~~~",
-      "  .     *      .  \n     *     .      \n  *     .      *  \n~~~~~~~~~~~~~~~~~~"
-    ]
-  },
-  {
-    title: "Double Hearts",
-    caption: "You and me, always connected.",
-    frames: [
-      "  .-. .-.     .-. .-.  \n (   v   )   (   v   ) \n  \\     /     \\     /  \n   '._.'       '._.'   ",
-      "  .-. .-. .-. .-.      \n (   v   X   v   )     \n  \\     / \\     /      \n   '._.'   '._.'       "
-    ]
-  },
-  {
-    title: "Love Letter",
-    caption: "Opening a secret letter just for you.",
-    frames: [
-      "  .-----------.  \n  |\\         /|  \n  | \\_______/ |  \n  |           |  \n  '-----------'  ",
-      "    .-------.    \n   /   <3    \\   \n  |  -------  |  \n  |\\         /|  \n  '-----------'  "
-    ]
-  },
-  {
-    title: "Rainy Window",
-    caption: "Cozy rain outside, warm call inside.",
-    frames: [
-      "  |  '   .   '  | \n  |    '   .    | \n  |  .   '   .  | \n  |_____________| ",
-      "  |    .   '    | \n  |  '   .   '  | \n  |    '   .    | \n  |_____________| "
-    ]
-  },
-  {
-    title: "Rainbow Arch",
-    caption: "Bright colors after any long day.",
-    frames: [
-      "    .-~~~~~~-.    \n  .'  .----.  '.  \n /   /      \\   \\ \n(   )        (   )",
-      "    .========.    \n  .'  .----.  '.  \n /   /      \\   \\ \n(   )        (   )"
-    ]
-  },
-  {
-    title: "Ocean Waves",
-    caption: "Soft waves rolling in peacefully.",
-    frames: [
-      "  ~^~^~^~^~^~^~  \n ~^~^~^~^~^~^~^~ \n  ~^~^~^~^~^~^~  ",
-      " ~^~^~^~^~^~^~^~ \n  ~^~^~^~^~^~^~  \n ~^~^~^~^~^~^~^~ "
-    ]
-  },
-  {
-    title: "Cozy Campfire",
-    caption: "Warm glow for chilly nights.",
-    frames: [
-      "     (  )     \n    ( () )    \n   ( (  ) )   \n   /======\\   ",
-      "      ()      \n    ( ( ) )   \n   (  ()  )   \n   /======\\   "
-    ]
-  },
-  {
-    title: "Floating Balloons",
-    caption: "Drifting up with happy thoughts.",
-    frames: [
-      "   ( )    ( )  \n    |      |   \n    |      |   ",
-      "  ( )    ( )   \n   |      |    \n   |      |    "
+      "         .-.          .-.         \n        ( o )________( o )        \n        /   (  o  o  )   \\        \n       |     \\  __  /     |       \n       |      '----'      |       \n        \\   .-.    .-.   /        \n         '-(   )==(   )-'         ",
+      "         .-.          .-.         \n        ( o )________( o )        \n        /   (  ^  ^  )   \\        \n       |     \\  __  /     |       \n       |      '<3-'       |       \n        \\   .-.    .-.   /        \n         '-(   )==(   )-'         "
     ]
   },
   {
     title: "Sparkling Diamond",
-    caption: "Because my betu shines the brightest.",
+    caption: "Because my betu shines brighter than anything.",
     frames: [
-      "    .-----.    \n   / \\ / \\ \\   \n   \\  v  / /   \n    \\   /      \n     '-'       ",
-      " *  .-----.  * \n   / \\ / \\ \\   \n   \\  v  / /   \n    \\   /      \n  *  '-'  *    "
+      "          .-----------------.          \n        .'  \\      |      /  '.        \n       /     \\     |     /     \\       \n      |-------\\----+----/-------|      \n       \\       \\   |   /       /       \n        '.      \\  |  /      .'        \n          '.     \\ | /     .'          \n            '.    \\|/    .'            \n              '.   v   .'              \n                '-----'                ",
+      "    *     .-----------------.     *    \n        .'  \\      |      /  '.        \n       /     \\     |     /     \\       \n      |-------\\----*----/-------|      \n       \\       \\   |   /       /       \n        '.      \\  |  /      .'        \n          '.     \\ | /     .'          \n    +       '.    \\|/    .'       +    \n              '.   v   .'              \n                '-----'                "
     ]
   },
   {
-    title: "Dancing Music Notes",
-    caption: "The soundtrack of our late-night calls.",
+    title: "Ocean Waves & Moon",
+    caption: "Peaceful waves rolling softly under the moonlight.",
     frames: [
-      "   d   b   d   \n   |   |   |   \n  o   o   o    ",
-      "     d   b   d \n     |   |   | \n    o   o   o  "
-    ]
-  },
-  {
-    title: "Warm Tea Cup",
-    caption: "A cozy cup of warmth for you.",
-    frames: [
-      "    (  )  (    \n   .--------.  \n   |        |] \n   \\        /  \n    '------'   ",
-      "     )  (  )   \n   .--------.  \n   |        |] \n   \\        /  \n    '------'   "
-    ]
-  },
-  {
-    title: "Cupcake Candle",
-    caption: "Sweet treat energy for any ordinary day.",
-    frames: [
-      "       *       \n       |       \n   .-------.   \n  ( ~ ~ ~ ~ )  \n   \\_______/   ",
-      "       +       \n       |       \n   .-------.   \n  ( ~ ~ ~ ~ )  \n   \\_______/   "
-    ]
-  },
-  {
-    title: "Bouncing Gift Box",
-    caption: "A tiny surprise waiting inside.",
-    frames: [
-      "    .---.---.   \n    |   |   |   \n  .-----------. \n  |     |     | \n  '-----------' ",
-      "   .---.---.    \n   |   |   |    \n .-----------.  \n |     |     |  \n '-----------'  "
-    ]
-  },
-  {
-    title: "Queen Crown",
-    caption: "For the princess of my heart.",
-    frames: [
-      "   .   .   .   \n  /|\\ /|\\ /|\\  \n  |_________|  ",
-      "   *   *   *   \n  /|\\ /|\\ /|\\  \n  |_________|  "
-    ]
-  },
-  {
-    title: "Paper Airplane",
-    caption: "Flying my hugs straight across the distance.",
-    frames: [
-      "    /|         \n   / |___      \n  /______>     ",
-      "       /|      \n      / |___   \n     /______>  ",
-      "          /|   \n         / |___\n        /______>"
-    ]
-  },
-  {
-    title: "Fluffy Clouds",
-    caption: "Soft clouds drifting lazily across the sky.",
-    frames: [
-      "   .--.        \n .(    ).      \n(___.__)__)    ",
-      "      .--.     \n    .(    ).   \n   (___.__)__) "
-    ]
-  },
-  {
-    title: "Rising Sun",
-    caption: "A brand new bright morning with you.",
-    frames: [
-      "    \\  |  /    \n  --- ( ) ---  \n~~~~~~~~~~~~~~~",
-      "   \\   |   /   \n --- (   ) --- \n~~~~~~~~~~~~~~~"
-    ]
-  },
-  {
-    title: "Snowflakes",
-    caption: "Soft winter sparkles falling gently.",
-    frames: [
-      "  *    +    *  \n    +    *     \n  +    *    +  ",
-      "    *    +     \n  +    *    +  \n    *    +     "
-    ]
-  },
-  {
-    title: "Sky Lanterns",
-    caption: "Warm lanterns floating up together.",
-    frames: [
-      "   .---.       \n   | * |  .---.\n   '---'  | * |\n          '---'",
-      "  .---.   .---.\n  | * |   | * |\n  '---'   '---'\n               "
-    ]
-  },
-  {
-    title: "Cactus Bloom",
-    caption: "Even desert cacti bloom a flower for you.",
-    frames: [
-      "     *     \n    | |    \n  | | | |  \n  '-| |-'  \n    | |    ",
-      "    (*)    \n    | |    \n  | | | |  \n  '-| |-'  \n    | |    "
-    ]
-  },
-  {
-    title: "Sprouting Leaf",
-    caption: "Tiny things growing bigger every day.",
-    frames: [
-      "     .     \n     |     \n  ___|_    ",
-      "   \\ | /   \n    \\|/    \n  ___|___  "
-    ]
-  },
-  {
-    title: "Shy Blush",
-    caption: "When I compliment you and you get shy.",
-    frames: [
-      "  ( o   o )  \n   //  \\\\   \n     \\_/     ",
-      "  ( >   < )  \n  ///  \\\\\\  \n     \\_/     "
-    ]
-  },
-  {
-    title: "Happy Bear",
-    caption: "Sending a big teddy bear hug.",
-    frames: [
-      "  (o)___(o)  \n  (  o.o  )  \n  ( >   < )  ",
-      "  (o)___(o)  \n  (  ^.^  )  \n  \\ >   < /  "
-    ]
-  },
-  {
-    title: "Ribbon Bow",
-    caption: "Wrapped neatly like a special gift.",
-    frames: [
-      "  (\\  /)  \n   (  )   \n  (/  \\)  ",
-      "  (\\_/)   \n   (o)    \n  (/ \\)   "
-    ]
-  },
-  {
-    title: "Bouquet Wrap",
-    caption: "A wrapped bundle of blooms for you.",
-    frames: [
-      "   @ * @   \n  \\  |  /  \n   \\ | /   \n    \\|/    \n     v     ",
-      "  (@)*(@)  \n  \\  |  /  \n   \\ | /   \n    \\|/    \n     v     "
-    ]
-  },
-  {
-    title: "Wind Chimes",
-    caption: "Soft chimes ringing in the breeze.",
-    frames: [
-      "  .-------.  \n  | | | | |  \n  | | | | |  \n    *   *    ",
-      "  .-------.  \n   \\ \\ \\ \\ \\ \n   | | | | | \n   *   *     "
-    ]
-  },
-  {
-    title: "Northern Lights",
-    caption: "Dreamy ribbons across the night sky.",
-    frames: [
-      "  ~ ~ * ~ ~  \n   ~ ~ ~ *   \n *  ~ ~ ~    ",
-      "   ~ ~ ~ *   \n *  ~ ~ ~    \n  ~ ~ * ~ ~  "
-    ]
-  },
-  {
-    title: "Constellation",
-    caption: "Connecting stars that spell out us.",
-    frames: [
-      "  *---*      \n       \\     \n        *--* ",
-      "  +---+      \n       \\     \n        +--+ "
-    ]
-  },
-  {
-    title: "Hourglass",
-    caption: "Counting down until our next call.",
-    frames: [
-      "  .-----.  \n   \\:::/   \n    ):(    \n   /   \\   \n  '-----'  ",
-      "  .-----.  \n   \\   /   \n    ):(    \n   /:::\\   \n  '-----'  "
-    ]
-  },
-  {
-    title: "Comet Trail",
-    caption: "Zipping across space with a message for you.",
-    frames: [
-      "  ---===(*)  \n             ",
-      "    ---===(*)\n             "
-    ]
-  },
-  {
-    title: "Cozy Pillow",
-    caption: "Soft place to rest your head tonight.",
-    frames: [
-      "  .---------.  \n (   z   z   ) \n  '---------'  ",
-      "  .---------.  \n (  Z   Z   Z) \n  '---------'  "
-    ]
-  },
-  {
-    title: "Raincloud & Sprout",
-    caption: "A little rain helps the prettiest flowers grow.",
-    frames: [
-      "   .--.    \n .(____).  \n  '  '  '  \n    \\|/    ",
-      "   .--.    \n .(____).  \n   '  '    \n   (@|@)   "
-    ]
-  },
-  {
-    title: "Starry Crown",
-    caption: "A tiny constellation resting right on you.",
-    frames: [
-      "  *   *   *  \n   \\  |  /   \n  ---------  ",
-      "  +   +   +  \n   \\  |  /   \n  ---------  "
+      "                        _.._          \n                      .'  .'   *      \n                     /   /            \n                     \\   \\      .     \n                      '._.'           \n  ~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~ ",
+      "                        _.._          \n                      .'  .'   .      \n                     /   /            \n                     \\   \\      *     \n                      '._.'           \n ~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^~^ "
     ]
   }
 ];
