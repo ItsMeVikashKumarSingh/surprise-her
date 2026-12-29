@@ -32,6 +32,17 @@ export default {
       }
     }
 
-    return env.ASSETS.fetch(request);
+    const assetResp = await env.ASSETS.fetch(request);
+    const contentType = assetResp.headers.get("content-type") || "";
+    if (contentType.includes("text/html")) {
+      const headers = new Headers(assetResp.headers);
+      headers.set("Cache-Control", "no-store, must-revalidate");
+      return new Response(assetResp.body, {
+        status: assetResp.status,
+        statusText: assetResp.statusText,
+        headers
+      });
+    }
+    return assetResp;
   }
 };
