@@ -196,17 +196,20 @@
         }
       }, 2900);
 
-      // 4) 3800ms: Cat steps up to hold the ladder steady, Bunny climbs rung 1
+      // 4) 3800ms: Cat WALKS over (with swinging feet!) to hold the ladder, Bunny climbs rung 1
       const t4 = setTimeout(() => {
         if (nyHelper1) {
           nyHelper1.classList.remove("bend-down");
-          nyHelper1.classList.add("hold-ladder");
+          nyHelper1.classList.add("hold-ladder", "walking");
         }
-        if (nyArm1) nyArm1.classList.add("hold-steady");
+        setTimeout(() => {
+          if (nyHelper1) nyHelper1.classList.remove("walking");
+          if (nyArm1) nyArm1.classList.add("hold-steady");
+        }, 700);
         if (nyHelper2) nyHelper2.classList.add("climb-step-1");
       }, 3800);
 
-      // 5) 4700ms: Bunny climbs rung 2 up to 6 and strains lifting heavy 6!
+      // 5) 4750ms: Bunny climbs rung 2 up to 6 and strains lifting heavy 6!
       const t5 = setTimeout(() => {
         if (nyHelper2) {
           nyHelper2.classList.remove("climb-step-1");
@@ -214,9 +217,9 @@
         }
         if (nyArm2) nyArm2.classList.add("reach-up");
         showComic("oof! 6 is heavy!");
-      }, 4700);
+      }, 4750);
 
-      // 6) 5900ms: Bunny drops heavy 6 into Cat's pink bag (bag pops!)
+      // 6) 5900ms: Bunny reaches left directly into Cat's pink bag & drops 6 in!
       const t6 = setTimeout(() => {
         if (nyHelper2) nyHelper2.classList.remove("straining");
         if (nyArm2) {
@@ -233,12 +236,14 @@
           setTimeout(() => nyBagEl.classList.remove("bag-pop"), 350);
         }
         if (nyHelper1) nyHelper1.classList.add("straining");
-        showComic("heave-ho! lifting 7...");
+        showComic("WHOA! 7 is huge!");
+        if (nyLadder) nyLadder.classList.add("wobble");
         playPop();
       }, 5900);
 
-      // 7) 7100ms: Both strain passing heavy 7 up; 7 slams into slot 4 with a thud!
+      // 7) 7150ms: Cat steadies ladder & passes 7 up; Bunny slams 7 into slot 4!
       const t7 = setTimeout(() => {
+        if (nyLadder) nyLadder.classList.remove("wobble");
         if (nyHelper1) nyHelper1.classList.remove("straining");
         if (nyArm1) {
           nyArm1.classList.remove("hold-steady");
@@ -260,13 +265,13 @@
             card.classList.add("glow-done");
           }
         });
-        showComic("2027! yay!");
+        showComic("2027! we did it!");
         burstAt(fwW * 0.5, fwH * 0.3, "#ffd166");
         burstAt(fwW * 0.5, fwH * 0.3, "#ff6b8b");
         playChime();
-      }, 7100);
+      }, 7150);
 
-      // 8) 8100ms: Bunny climbs down step 1, then 8800ms lands and both celebrate!
+      // 8) 8150ms: Bunny climbs down step 1, then 8850ms lands and both celebrate!
       const t8 = setTimeout(() => {
         if (nyHelper2) {
           nyHelper2.classList.remove("climb-step-2");
@@ -274,7 +279,7 @@
         }
         if (nyArm2) nyArm2.classList.remove("reach-up");
         if (nyArm1) nyArm1.classList.remove("pass-up");
-      }, 8100);
+      }, 8150);
 
       const t9 = setTimeout(() => {
         hideComic();
@@ -284,7 +289,7 @@
         if (nyArm1) nyArm1.classList.add("wave");
         if (nyHelper1) nyHelper1.classList.add("celebrating");
         if (nyHelper2) nyHelper2.classList.add("celebrating");
-      }, 8800);
+      }, 8850);
       let rafId = null;
 
       function tickFireworks() {
