@@ -75,7 +75,7 @@
     if (nyTitleEl) nyTitleEl.textContent = `Happy New Year ${currentYear}, ${cfg.herName || "Mera Cutu"}!`;
     if (nyWishEl) nyWishEl.textContent = pickRandom(newYearWishes, newYearWishes[0]);
     if (nyLetterTextEl) {
-      nyLetterTextEl.textContent = `Mera cutu, before we step into ${currentYear}, I want to say sorry from the bottom of my heart for every moment in ${currentYear - 1} when I accidentally upset you, made you overthink, or wasn't as patient as you deserved. And thank you so much for staying by my side, smiling with me across the distance, and making ${currentYear - 1} unforgettable. I promise to love you, listen to you, and take even better care of my pyara bachha in ${currentYear}.`;
+      nyLetterTextEl.textContent = `Mera cutu, before we step into ${currentYear}, I want to own up to all my mistakes from ${currentYear - 1} and say sorry from the bottom of my heart. Whenever I had work stress or too much going on in my head, you ended up suffering for it, especially during your periods when you needed me to be extra patient, soft, and right there for you. Thank you for still holding onto me, forgiving me, and smiling with me across the distance. In ${currentYear}, I promise to do better, keep my stress away from us, and take much gentler care of my pyara bachha.`;
     }
 
     // Build 4-digit tiles; mascot walks in, puts old digit (6) into bag, pulls out new digit (7)
