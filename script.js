@@ -12,15 +12,42 @@
     if (cfg[key]) el.textContent = cfg[key];
   });
 
-  const introGreetingEl = document.getElementById("intro-greeting");
-  const introSubEl = document.getElementById("intro-sub");
-  const introCardEl = document.getElementById("intro-card");
-  const introTagEl = document.getElementById("intro-tag");
+  const newYearScreen = document.getElementById("new-year-screen");
+  const nyYearBadge = document.getElementById("ny-year-badge");
+  const nyYearStage = document.getElementById("ny-year-stage");
+  const nyHelper1 = document.getElementById("ny-helper-1");
+  const nyHelper2 = document.getElementById("ny-helper-2");
+  const nyArm1 = document.getElementById("ny-arm-1");
+  const nyArm2 = document.getElementById("ny-arm-2");
+  const nyLadder = document.getElementById("ny-ladder");
+  const nyDroppedStar = document.getElementById("ny-dropped-star");
+  const nyComicBubble = document.getElementById("ny-comic-bubble");
+  const nyBagEl = document.getElementById("ny-bag");
+  const nyTitleEl = document.getElementById("ny-title");
+
+  function showComic(text) {
+    if (!nyComicBubble) return;
+    nyComicBubble.textContent = text;
+    nyComicBubble.classList.add("show");
+  }
+  function hideComic() {
+    if (nyComicBubble) nyComicBubble.classList.remove("show");
+  }
+  const nyStep1 = document.getElementById("ny-step-1");
+  const nyStep2 = document.getElementById("ny-step-2");
+  const nyToLetterBtn = document.getElementById("ny-to-letter-btn");
+  const nyWishEl = document.getElementById("ny-wish");
+  const nyLetterTextEl = document.getElementById("ny-letter-text");
+  const nyContinueBtn = document.getElementById("ny-continue-btn");
   const nyFireworksCanvas = document.getElementById("ny-fireworks-canvas");
 
+  const introGreetingEl = document.getElementById("intro-greeting");
+  const introSubEl = document.getElementById("intro-sub");
+
   const now = new Date();
-  const isNewYearDay = now.getMonth() === 0 && now.getDate() === 1;
-  const currentYear = now.getFullYear();
+  const forceNewYear = new URLSearchParams(window.location.search).get("newyear") === "1";
+  const isNewYearDay = (now.getMonth() === 0 && now.getDate() === 1) || forceNewYear;
+  const currentYear = forceNewYear && now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
 
   const newYearWishes = [
     `A brand new year of me adoring my cutiepie starts today! Happy ${currentYear}, mera cutu!`,
@@ -30,23 +57,54 @@
     `Out of every wish for ${currentYear}, my favorite one is still just keeping my kuchupuchu smiling.`
   ];
 
-  let stopFireworks = null;
+  // Always keep the Tap to Open intro screen clean and normal
+  if (introGreetingEl) {
+    const hr = now.getHours();
+    const her = cfg.herName || "Mera Cutu";
+    if (hr >= 5 && hr < 12) introGreetingEl.textContent = `Good Morning, ${her}!`;
+    else if (hr >= 12 && hr < 17) introGreetingEl.textContent = `Afternoon Sunshine, Cutiepie!`;
+    else if (hr >= 17 && hr < 22) introGreetingEl.textContent = `Cozy Evening, Pyara Bachha!`;
+    else introGreetingEl.textContent = `Still Awake, Sleepy Bachha?`;
+  }
+  if (introSubEl) introSubEl.textContent = pickRandom(cfg.introSubtitles, introSubEl.textContent);
 
-  if (isNewYearDay) {
-    if (introCardEl) introCardEl.classList.add("new-year-mode");
-    if (introTagEl) {
-      introTagEl.classList.add("new-year-tag");
-      introTagEl.innerHTML = `<i data-lucide="sparkles" class="icon-xs"></i><span>Happy New Year ${currentYear}</span>`;
-      refreshIcons();
+  // Separate New Year Celebration Screen BEFORE Tap to Open (only on 01/01/YYYY or ?newyear=1)
+  if (isNewYearDay && newYearScreen) {
+    newYearScreen.classList.remove("hidden");
+    if (nyYearBadge) nyYearBadge.textContent = String(currentYear);
+    if (nyTitleEl) nyTitleEl.textContent = `Happy New Year ${currentYear}, ${cfg.herName || "Mera Cutu"}!`;
+    if (nyWishEl) nyWishEl.textContent = pickRandom(newYearWishes, newYearWishes[0]);
+    if (nyLetterTextEl) {
+      nyLetterTextEl.textContent = `Mera cutu, before we step into ${currentYear}, I want to say sorry from the bottom of my heart for every moment in ${currentYear - 1} when I accidentally upset you, made you overthink, or wasn't as patient as you deserved. And thank you so much for staying by my side, smiling with me across the distance, and making ${currentYear - 1} unforgettable. I promise to love you, listen to you, and take even better care of my pyara bachha in ${currentYear}.`;
     }
-    if (introGreetingEl) {
-      introGreetingEl.textContent = `Happy New Year ${currentYear}, ${cfg.herName || "Mera Cutu"}!`;
+
+    // Build 4-digit tiles; mascot walks in, puts old digit (6) into bag, pulls out new digit (7)
+    const oldDigits = String(currentYear - 1).split("");
+    const newDigits = String(currentYear).split("");
+    const digitSlots = [];
+    if (nyYearStage) {
+      nyYearStage.innerHTML = "";
+      nyYearStage.setAttribute("aria-label", String(currentYear));
+      newDigits.forEach((d, idx) => {
+        const card = document.createElement("div");
+        card.className = "ny-digit-card";
+        const changed = oldDigits[idx] !== d;
+        if (changed) {
+          card.innerHTML = `
+            <div class="ny-slot-frame"></div>
+            <div class="ny-digit-face ny-old-face">${oldDigits[idx] || d}</div>
+            <div class="ny-digit-face ny-new-face is-hidden-digit">${d}</div>
+          `;
+        } else {
+          card.innerHTML = `<div class="ny-digit-face">${d}</div>`;
+        }
+        nyYearStage.appendChild(card);
+        digitSlots.push({ card, changed });
+      });
     }
-    if (introSubEl) {
-      introSubEl.textContent = pickRandom(newYearWishes, newYearWishes[0]);
-    }
+
+    let stopFireworks = null;
     if (nyFireworksCanvas) {
-      nyFireworksCanvas.classList.remove("hidden");
       const fwCtx = nyFireworksCanvas.getContext("2d");
       let fwW = (nyFireworksCanvas.width = window.innerWidth);
       let fwH = (nyFireworksCanvas.height = window.innerHeight);
@@ -56,16 +114,29 @@
       };
       window.addEventListener("resize", onResize);
 
+      const rockets = [];
       const sparks = [];
+      const confetti = [];
       const fwColors = ["#ff6b8b", "#ffd166", "#ffb5c5", "#cdb4db", "#90e0ef", "#ffffff"];
 
-      function launchBurst() {
-        const cx = fwW * (0.15 + Math.random() * 0.7);
-        const cy = fwH * (0.12 + Math.random() * 0.45);
-        const color = fwColors[Math.floor(Math.random() * fwColors.length)];
-        for (let i = 0; i < 28; i++) {
-          const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.2;
-          const speed = 1.6 + Math.random() * 3.4;
+      for (let i = 0; i < 42; i++) {
+        confetti.push({
+          x: Math.random() * fwW,
+          y: Math.random() * fwH,
+          w: 6 + Math.random() * 5,
+          h: 10 + Math.random() * 6,
+          vy: 0.9 + Math.random() * 1.4,
+          vx: (Math.random() - 0.5) * 0.8,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.08,
+          color: fwColors[i % fwColors.length]
+        });
+      }
+
+      function burstAt(cx, cy, color) {
+        for (let i = 0; i < 36; i++) {
+          const angle = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.18;
+          const speed = 1.6 + Math.random() * 4.2;
           sparks.push({
             x: cx,
             y: cy,
@@ -73,23 +144,195 @@
             vy: Math.sin(angle) * speed,
             alpha: 1,
             color,
-            r: 2 + Math.random() * 2.2
+            r: 2 + Math.random() * 2.4
           });
         }
       }
 
-      launchBurst();
-      const burstTimer = setInterval(launchBurst, 950);
+      function launchRocket() {
+        const startX = fwW * (0.15 + Math.random() * 0.7);
+        const targetY = fwH * (0.14 + Math.random() * 0.34);
+        rockets.push({
+          x: startX,
+          y: fwH + 10,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: -(6.5 + Math.random() * 2.5),
+          targetY,
+          color: fwColors[Math.floor(Math.random() * fwColors.length)]
+        });
+      }
+
+      burstAt(fwW * 0.3, fwH * 0.28, "#ffd166");
+      burstAt(fwW * 0.7, fwH * 0.24, "#ff6b8b");
+      launchRocket();
+      const rocketTimer = setInterval(launchRocket, 750);
+
+      // Slow, expressive ~9.2s two-character teamwork choreography:
+      // 1) 300ms: Cat brings ladder from left, Bunny walks in from right
+      const t1 = setTimeout(() => {
+        if (nyHelper1) nyHelper1.classList.add("arrived", "walking");
+        if (nyHelper2) nyHelper2.classList.add("arrived", "walking");
+        if (nyLadder) nyLadder.classList.add("placed");
+      }, 300);
+
+      // 2) 2000ms: Both arrive; oops, a tiny star drops from Cat's bag!
+      const t2 = setTimeout(() => {
+        if (nyHelper1) nyHelper1.classList.remove("walking");
+        if (nyHelper2) nyHelper2.classList.remove("walking");
+        if (nyDroppedStar) nyDroppedStar.classList.add("dropped");
+        playPop();
+      }, 2000);
+
+      // 3) 2900ms: Cat bends down, picks up the dropped star, puts it back in bag
+      const t3 = setTimeout(() => {
+        if (nyHelper1) nyHelper1.classList.add("bend-down");
+        if (nyDroppedStar) {
+          nyDroppedStar.classList.remove("dropped");
+          nyDroppedStar.classList.add("picked-up");
+        }
+        if (nyBagEl) {
+          nyBagEl.classList.add("bag-pop");
+          setTimeout(() => nyBagEl.classList.remove("bag-pop"), 320);
+        }
+      }, 2900);
+
+      // 4) 3800ms: Cat steps up to hold the ladder steady, Bunny climbs rung 1
+      const t4 = setTimeout(() => {
+        if (nyHelper1) {
+          nyHelper1.classList.remove("bend-down");
+          nyHelper1.classList.add("hold-ladder");
+        }
+        if (nyArm1) nyArm1.classList.add("hold-steady");
+        if (nyHelper2) nyHelper2.classList.add("climb-step-1");
+      }, 3800);
+
+      // 5) 4700ms: Bunny climbs rung 2 up to 6 and strains lifting heavy 6!
+      const t5 = setTimeout(() => {
+        if (nyHelper2) {
+          nyHelper2.classList.remove("climb-step-1");
+          nyHelper2.classList.add("climb-step-2", "straining");
+        }
+        if (nyArm2) nyArm2.classList.add("reach-up");
+        showComic("oof! 6 is heavy!");
+      }, 4700);
+
+      // 6) 5900ms: Bunny drops heavy 6 into Cat's pink bag (bag pops!)
+      const t6 = setTimeout(() => {
+        if (nyHelper2) nyHelper2.classList.remove("straining");
+        if (nyArm2) {
+          nyArm2.classList.remove("reach-up");
+          nyArm2.classList.add("reach-bag");
+        }
+        digitSlots.forEach(({ card, changed }) => {
+          if (!changed) return;
+          const oldFace = card.querySelector(".ny-old-face");
+          if (oldFace) oldFace.classList.add("into-bag");
+        });
+        if (nyBagEl) {
+          nyBagEl.classList.add("bag-pop");
+          setTimeout(() => nyBagEl.classList.remove("bag-pop"), 350);
+        }
+        if (nyHelper1) nyHelper1.classList.add("straining");
+        showComic("heave-ho! lifting 7...");
+        playPop();
+      }, 5900);
+
+      // 7) 7100ms: Both strain passing heavy 7 up; 7 slams into slot 4 with a thud!
+      const t7 = setTimeout(() => {
+        if (nyHelper1) nyHelper1.classList.remove("straining");
+        if (nyArm1) {
+          nyArm1.classList.remove("hold-steady");
+          nyArm1.classList.add("pass-up");
+        }
+        if (nyArm2) {
+          nyArm2.classList.remove("reach-bag");
+          nyArm2.classList.add("reach-up");
+        }
+        digitSlots.forEach(({ card, changed }) => {
+          if (changed) {
+            const newFace = card.querySelector(".ny-new-face");
+            if (newFace) {
+              newFace.classList.remove("is-hidden-digit");
+              newFace.classList.add("from-bag");
+            }
+            card.classList.add("slot-thud");
+          } else {
+            card.classList.add("glow-done");
+          }
+        });
+        showComic("2027! yay!");
+        burstAt(fwW * 0.5, fwH * 0.3, "#ffd166");
+        burstAt(fwW * 0.5, fwH * 0.3, "#ff6b8b");
+        playChime();
+      }, 7100);
+
+      // 8) 8100ms: Bunny climbs down step 1, then 8800ms lands and both celebrate!
+      const t8 = setTimeout(() => {
+        if (nyHelper2) {
+          nyHelper2.classList.remove("climb-step-2");
+          nyHelper2.classList.add("climb-step-1");
+        }
+        if (nyArm2) nyArm2.classList.remove("reach-up");
+        if (nyArm1) nyArm1.classList.remove("pass-up");
+      }, 8100);
+
+      const t9 = setTimeout(() => {
+        hideComic();
+        if (nyHelper2) nyHelper2.classList.remove("climb-step-1");
+        if (nyHelper1) nyHelper1.classList.remove("hold-ladder");
+        if (nyArm2) nyArm2.classList.add("wave");
+        if (nyArm1) nyArm1.classList.add("wave");
+        if (nyHelper1) nyHelper1.classList.add("celebrating");
+        if (nyHelper2) nyHelper2.classList.add("celebrating");
+      }, 8800);
       let rafId = null;
 
       function tickFireworks() {
-        fwCtx.clearRect(0, 0, fwW, fwH);
+        fwCtx.fillStyle = "rgba(17, 10, 26, 0.22)";
+        fwCtx.fillRect(0, 0, fwW, fwH);
+
+        // Drifting confetti
+        for (const c of confetti) {
+          c.y += c.vy;
+          c.x += c.vx;
+          c.rot += c.vRot;
+          if (c.y > fwH + 20) {
+            c.y = -20;
+            c.x = Math.random() * fwW;
+          }
+          fwCtx.save();
+          fwCtx.translate(c.x, c.y);
+          fwCtx.rotate(c.rot);
+          fwCtx.globalAlpha = 0.75;
+          fwCtx.fillStyle = c.color;
+          fwCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          fwCtx.restore();
+        }
+
+        // Rising rockets
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          fwCtx.globalAlpha = 1;
+          fwCtx.fillStyle = r.color;
+          fwCtx.beginPath();
+          fwCtx.arc(r.x, r.y, 3, 0, Math.PI * 2);
+          fwCtx.fill();
+
+          if (r.y <= r.targetY) {
+            burstAt(r.x, r.y, r.color);
+            rockets.splice(i, 1);
+          }
+        }
+
+        // Burst sparks
         for (let i = sparks.length - 1; i >= 0; i--) {
           const s = sparks[i];
           s.x += s.vx;
           s.y += s.vy;
-          s.vy += 0.04;
-          s.alpha -= 0.016;
+          s.vy += 0.045;
+          s.alpha -= 0.014;
           if (s.alpha <= 0) {
             sparks.splice(i, 1);
             continue;
@@ -106,22 +349,32 @@
       tickFireworks();
 
       stopFireworks = () => {
-        clearInterval(burstTimer);
+        [t1, t2, t3, t4, t5, t6, t7, t8, t9].forEach(clearTimeout);
+        clearInterval(rocketTimer);
         if (rafId) cancelAnimationFrame(rafId);
         window.removeEventListener("resize", onResize);
-        nyFireworksCanvas.classList.add("hidden");
       };
     }
-  } else {
-    if (introGreetingEl) {
-      const hr = now.getHours();
-      const her = cfg.herName || "Mera Cutu";
-      if (hr >= 5 && hr < 12) introGreetingEl.textContent = `Good Morning, ${her}!`;
-      else if (hr >= 12 && hr < 17) introGreetingEl.textContent = `Afternoon Sunshine, Cutiepie!`;
-      else if (hr >= 17 && hr < 22) introGreetingEl.textContent = `Cozy Evening, Pyara Bachha!`;
-      else introGreetingEl.textContent = `Still Awake, Sleepy Bachha?`;
+
+    if (nyToLetterBtn) {
+      nyToLetterBtn.addEventListener("click", () => {
+        playPop();
+        if (nyStep1) nyStep1.classList.add("hidden");
+        if (nyStep2) nyStep2.classList.remove("hidden");
+      });
     }
-    if (introSubEl) introSubEl.textContent = pickRandom(cfg.introSubtitles, introSubEl.textContent);
+
+    if (nyContinueBtn) {
+      nyContinueBtn.addEventListener("click", () => {
+        playChime();
+        if (stopFireworks) stopFireworks();
+        if (introScreen) introScreen.classList.remove("hidden");
+        newYearScreen.classList.add("fade-out");
+        setTimeout(() => {
+          newYearScreen.classList.add("hidden");
+        }, 420);
+      });
+    }
   }
 
   // Gentle Falling Petals / Stars
@@ -626,7 +879,6 @@
     setTimeout(() => {
       introScreen.classList.add("fade-out");
       setTimeout(() => {
-        if (stopFireworks) stopFireworks();
         introScreen.classList.add("hidden");
         playFullScreenAsciiSplash(() => {
           mainContent.classList.remove("hidden");
@@ -1056,7 +1308,7 @@
     "You got them all, kuchupuchu! Claim your unlimited cheek kisses and warm hugs right now!",
     "100% popped! Officially earned: a custom voice note all about why I adore my sonu!",
     "Every bubble popped! Reward unlocked: tonight's movie night is 100% your pick, babu!",
-    "Victory for my pookie bachha! Sending a whole shower of forehead kisses across the miles!"
+    "Victory for my pookie bachha! Sending a million forehead kisses across the miles!"
   ];
   const bubbleCompliments = [...bubbleComplimentPool].sort(() => Math.random() - 0.5).slice(0, 6);
 
@@ -1156,7 +1408,7 @@
     { icon: "sun", title: "Good Morning Sunshine Note", desc: "A sweet paragraph waiting for you the moment you wake up tomorrow." },
     { icon: "music", title: "Our Song Dedication", desc: "Pick any song and I'll listen to it on repeat thinking of my kuchupuchu." },
     { icon: "book-open", title: "Bedtime Story on Call", desc: "Get cozy under your blanket and let me read or talk you to sleep." },
-    { icon: "smile", title: "Unlimited Compliment Shower", desc: "Redeem for 5 solid minutes of me telling you why you're adorable, babu." },
+    { icon: "smile", title: "Unlimited Compliment Rain", desc: "Redeem for 5 solid minutes of me telling you why you're adorable, babu." },
     { icon: "cloud", title: "Same-Sky Stargazing Date", desc: "We both look outside at the night sky while staying on call together." },
     { icon: "gift", title: "Mystery Future Date IOU", desc: "Good for one unforgettable in-person hangout when the distance ends." },
     { icon: "camera", title: "Goofy Selfie Exchange", desc: "I send you a funny selfie right now, and you send me your cutest smile." },

@@ -452,7 +452,27 @@ body.night-mode .petal {
   box-shadow: var(--shadow-cute), var(--shadow-soft);
 }
 
-/* New Year First-Screen Celebration (Only on Jan 1st) */
+/* Separate New Year Welcome Screen (Only on Jan 1st, before Tap to Open) */
+.new-year-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 700;
+  background: radial-gradient(circle at top, #2c1840 0%, #170e21 60%, #110a1a 100%);
+  color: #fceeff;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px 20px;
+  overflow-y: auto;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.new-year-screen.fade-out {
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+}
+
 .ny-fireworks-canvas {
   position: fixed;
   inset: 0;
@@ -462,21 +482,404 @@ body.night-mode .petal {
   z-index: 1;
 }
 
-.intro-card.new-year-mode {
-  border-color: #f4b400;
-  box-shadow: 0 6px 0 #d99b00, 0 0 36px rgba(255, 209, 102, 0.45);
-  animation: nyCardGlow 2.4s ease-in-out infinite;
+.ny-content {
+  position: relative;
+  z-index: 2;
+  max-width: 640px;
+  width: 100%;
+  margin: auto 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
 }
 
-@keyframes nyCardGlow {
-  0%, 100% { box-shadow: 0 6px 0 #d99b00, 0 0 28px rgba(255, 209, 102, 0.35); }
-  50% { box-shadow: 0 6px 0 #d99b00, 0 0 46px rgba(255, 107, 139, 0.45); }
-}
-
-.intro-tag.new-year-tag {
+.ny-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   background: linear-gradient(90deg, #fff3b0, #ffd6e0);
-  border-color: #d99b00;
   color: #3d2c2e;
+  border: 2.5px solid #ffd166;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.ny-scene-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4px 0 8px;
+}
+
+.ny-year-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px 0;
+}
+
+.ny-digit-card {
+  position: relative;
+  width: clamp(56px, 14vw, 84px);
+  height: clamp(76px, 18vw, 112px);
+}
+
+/* Dashed empty slot frame visible while 6 is in the bag */
+.ny-slot-frame {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  border: 2.5px dashed rgba(255, 209, 102, 0.45);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ny-digit-card.slot-thud {
+  animation: slotThud 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes slotThud {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.14) translateY(5px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+.ny-digit-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(2.6rem, 8vw, 4.2rem);
+  font-weight: 700;
+  border-radius: 20px;
+  border: 2.5px solid rgba(255, 209, 102, 0.55);
+  background: linear-gradient(180deg, rgba(58, 33, 84, 0.95) 0%, rgba(30, 16, 46, 0.95) 100%);
+  color: #fceeff;
+  box-shadow: 0 6px 0 rgba(17, 9, 26, 0.9), 0 0 22px rgba(255, 107, 139, 0.28);
+  transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.45s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.ny-digit-face.is-hidden-digit {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-36px, 118px) scale(0.16);
+}
+
+.ny-digit-face.into-bag {
+  opacity: 0;
+  transform: translate(-36px, 118px) scale(0.16) rotate(-18deg);
+}
+
+.ny-digit-face.from-bag {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  border-color: #ffd166;
+  color: #fff3b0;
+  text-shadow: 0 0 18px rgba(255, 209, 102, 0.8);
+  box-shadow: 0 6px 0 #b88200, 0 0 32px rgba(255, 209, 102, 0.55);
+}
+
+.ny-digit-card.glow-done .ny-digit-face {
+  border-color: #ffd166;
+  color: #fff3b0;
+  text-shadow: 0 0 16px rgba(255, 209, 102, 0.6);
+  box-shadow: 0 6px 0 #b88200, 0 0 28px rgba(255, 107, 139, 0.45);
+}
+
+/* Two-Character Teamwork Stage (Tall Ladder leaning on 6/7 + Dropped Star + Bag + Swap) */
+.ny-team-stage {
+  position: relative;
+  width: min(350px, 92vw);
+  height: 118px;
+  margin-top: 2px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.ny-ladder {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  width: 58px;
+  height: 136px;
+  z-index: 2;
+  opacity: 0;
+  transform: translateX(-180px) rotate(-18deg);
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+
+.ny-ladder.placed {
+  opacity: 1;
+  transform: translateX(0) rotate(-6deg);
+}
+
+.ny-dropped-star {
+  position: absolute;
+  left: 145px;
+  bottom: 42px;
+  width: 24px;
+  height: 24px;
+  z-index: 4;
+  opacity: 0;
+  transform: translateY(0) scale(0.6);
+  transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+}
+
+.ny-dropped-star.dropped {
+  opacity: 1;
+  transform: translateY(38px) rotate(140deg) scale(1);
+}
+
+.ny-dropped-star.picked-up {
+  opacity: 0;
+  transform: translateY(8px) translateX(-14px) scale(0.2);
+}
+
+.ny-helper {
+  position: absolute;
+  bottom: 0;
+  width: 92px;
+  z-index: 3;
+  opacity: 0;
+  transition: transform 1.6s linear, opacity 0.4s ease;
+}
+
+.ny-helper-1 {
+  left: 68px;
+  transform: translateX(-150px);
+}
+
+.ny-helper-1.arrived {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ny-helper-1.bend-down {
+  transition: transform 0.55s ease;
+  transform: translateX(26px) translateY(6px) rotate(14deg);
+}
+
+.ny-helper-1.hold-ladder {
+  transition: transform 0.7s ease;
+  transform: translateX(108px);
+}
+
+.ny-helper-2 {
+  right: 4px;
+  transform: translateX(150px);
+}
+
+.ny-helper-2.arrived {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ny-helper-2.climb-step-1 {
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translate(-12px, -36px);
+}
+
+.ny-helper-2.climb-step-2 {
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translate(-18px, -74px);
+}
+
+.ny-helper.walking .ny-helper-svg {
+  animation: walkBob 0.36s ease-in-out infinite;
+}
+
+.ny-leg {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+.ny-helper.walking .ny-leg-left {
+  animation: walkLegL 0.36s ease-in-out infinite;
+}
+
+.ny-helper.walking .ny-leg-right {
+  animation: walkLegR 0.36s ease-in-out infinite;
+}
+
+@keyframes walkBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes walkLegL {
+  0%, 100% { transform: rotate(-20deg); }
+  50% { transform: rotate(20deg); }
+}
+
+@keyframes walkLegR {
+  0%, 100% { transform: rotate(20deg); }
+  50% { transform: rotate(-20deg); }
+}
+
+.ny-arm-1 {
+  transform-origin: 68px 62px;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ny-arm-1.hold-steady {
+  transform: rotate(-48deg);
+}
+
+.ny-arm-1.pass-up {
+  transform: rotate(-115deg);
+}
+
+.ny-arm-2 {
+  transform-origin: 44px 62px;
+  transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ny-arm.reach-up {
+  transform: rotate(146deg);
+}
+
+.ny-arm.reach-bag {
+  transform: rotate(-45deg);
+}
+
+.ny-arm.wave {
+  animation: waveArm 0.55s ease-in-out 5;
+}
+
+@keyframes waveArm {
+  0%, 100% { transform: rotate(135deg); }
+  50% { transform: rotate(102deg); }
+}
+
+.ny-bag {
+  transform-origin: 88px 78px;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ny-bag.bag-pop {
+  transform: scale(1.22);
+}
+
+.ny-helper.celebrating {
+  animation: helperBounce 0.65s ease-in-out 4;
+}
+
+.ny-helper.straining .ny-helper-svg {
+  animation: heavyStrain 0.22s ease-in-out infinite;
+}
+
+@keyframes heavyStrain {
+  0%, 100% { transform: translateX(0) rotate(-3deg); }
+  50% { transform: translateX(2px) rotate(3deg); }
+}
+
+.ny-sweat {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.ny-helper.straining .ny-sweat {
+  opacity: 1;
+  animation: sweatDrop 0.6s ease-in-out infinite;
+}
+
+@keyframes sweatDrop {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0.2; }
+}
+
+.ny-comic-bubble {
+  position: absolute;
+  top: -26px;
+  left: 48%;
+  transform: translateX(-50%) scale(0.8);
+  background: #fff3b0;
+  color: #3d2c2e;
+  border: 2px solid #3d2c2e;
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-family: "Fredoka", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 6;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.ny-comic-bubble.show {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+@keyframes helperBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.ny-helper-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+}
+
+.ny-title {
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  line-height: 1.2;
+  color: #fceeff;
+  text-shadow: 0 3px 14px rgba(255, 107, 139, 0.4);
+}
+
+.ny-wish {
+  color: #f3dcfb;
+  max-width: 500px;
+}
+
+.ny-step {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: fadeSlideUp 0.45s ease forwards;
+}
+
+.ny-letter-heading {
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: #fff3b0;
+}
+
+.ny-letter-card {
+  width: 100%;
+  max-width: 560px;
+  background: rgba(46, 28, 66, 0.92);
+  border: 2.5px dashed #ffd166;
+  border-radius: 24px;
+  padding: 22px 24px;
+  color: #fff3f8;
+  font-size: 1.22rem;
+  line-height: 1.55;
+  text-align: left;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+}
+
+.ny-btn {
+  margin-top: 6px;
+  background: linear-gradient(90deg, #ff6b8b, #ff8fab);
+  border-color: #ffd166;
+  box-shadow: 0 5px 0 #d99b00;
 }
 
 .mascot-wrap {
