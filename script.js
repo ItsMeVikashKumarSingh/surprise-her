@@ -35,7 +35,10 @@
   }
   const nyStep1 = document.getElementById("ny-step-1");
   const nyStep2 = document.getElementById("ny-step-2");
+  const nyStep1Actions = document.querySelector(".ny-step1-actions");
   const nyToLetterBtn = document.getElementById("ny-to-letter-btn");
+  const nyReplayBtn = document.getElementById("ny-replay-btn");
+  const nyDownloadLetterBtn = document.getElementById("ny-download-letter-btn");
   const nyWishEl = document.getElementById("ny-wish");
   const nyLetterTextEl = document.getElementById("ny-letter-text");
   const nyContinueBtn = document.getElementById("ny-continue-btn");
@@ -50,11 +53,11 @@
   const currentYear = forceNewYear && now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear();
 
   const newYearWishes = [
-    `A brand new year of me adoring my cutiepie starts today! Happy ${currentYear}, mera cutu!`,
-    `New year, same endless obsession with my pookie bachha. Wishing us the happiest ${currentYear}!`,
-    `First surprise of ${currentYear} just for my pyara bachha! May this year bring us closer every day.`,
-    `Cheers to ${currentYear} full of late-night calls, movie nights, and spoiling my sonu!`,
-    `Out of every wish for ${currentYear}, my favorite one is still just keeping my kuchupuchu smiling.`
+    `Wishing my gudiya rani the biggest success in ${currentYear}! May this be the year you clear your govt exam and finally feel free.`,
+    `All the very best for your studies, meri sonu! Praying ${currentYear} brings your dream job so you can tour the whole world.`,
+    `May ${currentYear} reward every late night of studying, mera cutu, and give you the freedom to live all your dreams.`,
+    `Rooting for you in every exam this year, my pyara bachha! Is saal job pakka nikal jaye, and then we celebrate big.`,
+    `Here's to ${currentYear} bringing you your dream govt job, peace of mind, and so many new places to travel and explore!`
   ];
 
   // Always keep the Tap to Open intro screen clean and normal
@@ -73,9 +76,10 @@
     newYearScreen.classList.remove("hidden");
     if (nyYearBadge) nyYearBadge.textContent = String(currentYear);
     if (nyTitleEl) nyTitleEl.textContent = `Happy New Year ${currentYear}, ${cfg.herName || "Mera Cutu"}!`;
-    if (nyWishEl) nyWishEl.textContent = pickRandom(newYearWishes, newYearWishes[0]);
+    const pickedNyWish = pickRandom(newYearWishes, newYearWishes[0]);
+    if (nyWishEl) nyWishEl.textContent = pickedNyWish;
     if (nyLetterTextEl) {
-      nyLetterTextEl.textContent = `Mera cutu, before we step into ${currentYear}, I want to own up to all my mistakes from ${currentYear - 1} and say sorry from the bottom of my heart. Whenever I had work stress or too much going on in my head, you ended up suffering for it, especially during your periods when you needed me to be extra patient, soft, and right there for you. Thank you for still holding onto me, forgiving me, and smiling with me across the distance. In ${currentYear}, I promise to do better, keep my stress away from us, and take much gentler care of my pyara bachha.`;
+      nyLetterTextEl.textContent = `Mera cutu, before ${currentYear} begins, I want to own up to all my mistakes from ${currentYear - 1} and say sorry from the bottom of my heart. Whenever work stress or too much in my head made me distant or impatient, you ended up suffering for it, especially during your periods when you needed me to be extra gentle and right there for you. Thank you for still holding onto me and brightening my days. For ${currentYear}, my biggest prayer for my gudiya rani is that you clear your govt job exam, finally break free from all this study stress, and get to travel the world and live life completely on your own terms. I'm always cheering the loudest for you, mera pyara bachha.`;
     }
 
     // Build 4-digit tiles; mascot walks in, puts old digit (6) into bag, pulls out new digit (7)
@@ -166,130 +170,160 @@
       burstAt(fwW * 0.7, fwH * 0.24, "#ff6b8b");
       launchRocket();
       const rocketTimer = setInterval(launchRocket, 750);
+      let storyTimers = [];
 
-      // Slow, expressive ~9.2s two-character teamwork choreography:
-      // 1) 300ms: Cat brings ladder from left, Bunny walks in from right
-      const t1 = setTimeout(() => {
-        if (nyHelper1) nyHelper1.classList.add("arrived", "walking");
-        if (nyHelper2) nyHelper2.classList.add("arrived", "walking");
-        if (nyLadder) nyLadder.classList.add("placed");
-      }, 300);
-
-      // 2) 2000ms: Both arrive; oops, a tiny star drops from Cat's bag!
-      const t2 = setTimeout(() => {
-        if (nyHelper1) nyHelper1.classList.remove("walking");
-        if (nyHelper2) nyHelper2.classList.remove("walking");
-        if (nyDroppedStar) nyDroppedStar.classList.add("dropped");
-        playPop();
-      }, 2000);
-
-      // 3) 2900ms: Cat bends down, picks up the dropped star, puts it back in bag
-      const t3 = setTimeout(() => {
-        if (nyHelper1) nyHelper1.classList.add("bend-down");
-        if (nyDroppedStar) {
-          nyDroppedStar.classList.remove("dropped");
-          nyDroppedStar.classList.add("picked-up");
-        }
-        if (nyBagEl) {
-          nyBagEl.classList.add("bag-pop");
-          setTimeout(() => nyBagEl.classList.remove("bag-pop"), 320);
-        }
-      }, 2900);
-
-      // 4) 3800ms: Cat WALKS over (with swinging feet!) to hold the ladder, Bunny climbs rung 1
-      const t4 = setTimeout(() => {
-        if (nyHelper1) {
-          nyHelper1.classList.remove("bend-down");
-          nyHelper1.classList.add("hold-ladder", "walking");
-        }
-        setTimeout(() => {
-          if (nyHelper1) nyHelper1.classList.remove("walking");
-          if (nyArm1) nyArm1.classList.add("hold-steady");
-        }, 700);
-        if (nyHelper2) nyHelper2.classList.add("climb-step-1");
-      }, 3800);
-
-      // 5) 4750ms: Bunny climbs rung 2 up to 6 and strains lifting heavy 6!
-      const t5 = setTimeout(() => {
-        if (nyHelper2) {
-          nyHelper2.classList.remove("climb-step-1");
-          nyHelper2.classList.add("climb-step-2", "straining");
-        }
-        if (nyArm2) nyArm2.classList.add("reach-up");
-        showComic("oof! 6 is heavy!");
-      }, 4750);
-
-      // 6) 5900ms: Bunny reaches left directly into Cat's pink bag & drops 6 in!
-      const t6 = setTimeout(() => {
-        if (nyHelper2) nyHelper2.classList.remove("straining");
-        if (nyArm2) {
-          nyArm2.classList.remove("reach-up");
-          nyArm2.classList.add("reach-bag");
-        }
+      function runStorySequence() {
+        storyTimers.forEach(clearTimeout);
+        storyTimers = [];
+        hideComic();
+        if (nyStep1Actions) nyStep1Actions.classList.remove("show");
+        if (nyToLetterBtn) nyToLetterBtn.classList.remove("ready-glow");
+        if (nyLadder) nyLadder.classList.remove("placed", "wobble");
+        if (nyDroppedStar) nyDroppedStar.classList.remove("dropped", "picked-up");
+        if (nyHelper1) nyHelper1.classList.remove("arrived", "walking", "bend-down", "hold-ladder", "straining", "celebrating");
+        if (nyHelper2) nyHelper2.classList.remove("arrived", "walking", "climb-step-1", "climb-step-2", "straining", "celebrating");
+        if (nyArm1) nyArm1.classList.remove("hold-steady", "pass-up", "wave");
+        if (nyArm2) nyArm2.classList.remove("reach-up", "reach-bag", "wave");
         digitSlots.forEach(({ card, changed }) => {
-          if (!changed) return;
-          const oldFace = card.querySelector(".ny-old-face");
-          if (oldFace) oldFace.classList.add("into-bag");
-        });
-        if (nyBagEl) {
-          nyBagEl.classList.add("bag-pop");
-          setTimeout(() => nyBagEl.classList.remove("bag-pop"), 350);
-        }
-        if (nyHelper1) nyHelper1.classList.add("straining");
-        showComic("WHOA! 7 is huge!");
-        if (nyLadder) nyLadder.classList.add("wobble");
-        playPop();
-      }, 5900);
-
-      // 7) 7150ms: Cat steadies ladder & passes 7 up; Bunny slams 7 into slot 4!
-      const t7 = setTimeout(() => {
-        if (nyLadder) nyLadder.classList.remove("wobble");
-        if (nyHelper1) nyHelper1.classList.remove("straining");
-        if (nyArm1) {
-          nyArm1.classList.remove("hold-steady");
-          nyArm1.classList.add("pass-up");
-        }
-        if (nyArm2) {
-          nyArm2.classList.remove("reach-bag");
-          nyArm2.classList.add("reach-up");
-        }
-        digitSlots.forEach(({ card, changed }) => {
+          card.classList.remove("glow-done", "slot-thud");
           if (changed) {
+            const oldFace = card.querySelector(".ny-old-face");
             const newFace = card.querySelector(".ny-new-face");
+            if (oldFace) oldFace.classList.remove("into-bag");
             if (newFace) {
-              newFace.classList.remove("is-hidden-digit");
-              newFace.classList.add("from-bag");
+              newFace.classList.add("is-hidden-digit");
+              newFace.classList.remove("from-bag");
             }
-            card.classList.add("slot-thud");
-          } else {
-            card.classList.add("glow-done");
           }
         });
-        showComic("2027! we did it!");
-        burstAt(fwW * 0.5, fwH * 0.3, "#ffd166");
-        burstAt(fwW * 0.5, fwH * 0.3, "#ff6b8b");
-        playChime();
-      }, 7150);
 
-      // 8) 8150ms: Bunny climbs down step 1, then 8850ms lands and both celebrate!
-      const t8 = setTimeout(() => {
-        if (nyHelper2) {
-          nyHelper2.classList.remove("climb-step-2");
-          nyHelper2.classList.add("climb-step-1");
-        }
-        if (nyArm2) nyArm2.classList.remove("reach-up");
-        if (nyArm1) nyArm1.classList.remove("pass-up");
-      }, 8150);
+        // Slow, expressive ~9.2s two-character teamwork choreography:
+        const t1 = setTimeout(() => {
+          if (nyHelper1) nyHelper1.classList.add("arrived", "walking");
+          if (nyHelper2) nyHelper2.classList.add("arrived", "walking");
+          if (nyLadder) nyLadder.classList.add("placed");
+        }, 300);
 
-      const t9 = setTimeout(() => {
-        hideComic();
-        if (nyHelper2) nyHelper2.classList.remove("climb-step-1");
-        if (nyHelper1) nyHelper1.classList.remove("hold-ladder");
-        if (nyArm2) nyArm2.classList.add("wave");
-        if (nyArm1) nyArm1.classList.add("wave");
-        if (nyHelper1) nyHelper1.classList.add("celebrating");
-        if (nyHelper2) nyHelper2.classList.add("celebrating");
-      }, 8850);
+        const t2 = setTimeout(() => {
+          if (nyHelper1) nyHelper1.classList.remove("walking");
+          if (nyHelper2) nyHelper2.classList.remove("walking");
+          if (nyDroppedStar) nyDroppedStar.classList.add("dropped");
+          playPop();
+        }, 2000);
+
+        const t3 = setTimeout(() => {
+          if (nyHelper1) nyHelper1.classList.add("bend-down");
+          if (nyDroppedStar) {
+            nyDroppedStar.classList.remove("dropped");
+            nyDroppedStar.classList.add("picked-up");
+          }
+          if (nyBagEl) {
+            nyBagEl.classList.add("bag-pop");
+            setTimeout(() => nyBagEl.classList.remove("bag-pop"), 320);
+          }
+        }, 2900);
+
+        const t4 = setTimeout(() => {
+          if (nyHelper1) {
+            nyHelper1.classList.remove("bend-down");
+            nyHelper1.classList.add("hold-ladder", "walking");
+          }
+          setTimeout(() => {
+            if (nyHelper1) nyHelper1.classList.remove("walking");
+            if (nyArm1) nyArm1.classList.add("hold-steady");
+          }, 700);
+          if (nyHelper2) nyHelper2.classList.add("climb-step-1");
+        }, 3800);
+
+        const t5 = setTimeout(() => {
+          if (nyHelper2) {
+            nyHelper2.classList.remove("climb-step-1");
+            nyHelper2.classList.add("climb-step-2", "straining");
+          }
+          if (nyArm2) nyArm2.classList.add("reach-up");
+          showComic("oof! 6 is heavy!");
+        }, 4750);
+
+        const t6 = setTimeout(() => {
+          if (nyHelper2) nyHelper2.classList.remove("straining");
+          if (nyArm2) {
+            nyArm2.classList.remove("reach-up");
+            nyArm2.classList.add("reach-bag");
+          }
+          digitSlots.forEach(({ card, changed }) => {
+            if (!changed) return;
+            const oldFace = card.querySelector(".ny-old-face");
+            if (oldFace) oldFace.classList.add("into-bag");
+          });
+          if (nyBagEl) {
+            nyBagEl.classList.add("bag-pop");
+            setTimeout(() => nyBagEl.classList.remove("bag-pop"), 350);
+          }
+          if (nyHelper1) nyHelper1.classList.add("straining");
+          showComic("WHOA! 7 is huge!");
+          if (nyLadder) nyLadder.classList.add("wobble");
+          playPop();
+        }, 5900);
+
+        const t7 = setTimeout(() => {
+          if (nyLadder) nyLadder.classList.remove("wobble");
+          if (nyHelper1) nyHelper1.classList.remove("straining");
+          if (nyArm1) {
+            nyArm1.classList.remove("hold-steady");
+            nyArm1.classList.add("pass-up");
+          }
+          if (nyArm2) {
+            nyArm2.classList.remove("reach-bag");
+            nyArm2.classList.add("reach-up");
+          }
+          digitSlots.forEach(({ card, changed }) => {
+            if (changed) {
+              const newFace = card.querySelector(".ny-new-face");
+              if (newFace) {
+                newFace.classList.remove("is-hidden-digit");
+                newFace.classList.add("from-bag");
+              }
+              card.classList.add("slot-thud");
+            } else {
+              card.classList.add("glow-done");
+            }
+          });
+          showComic("2027! we did it!");
+          burstAt(fwW * 0.5, fwH * 0.3, "#ffd166");
+          burstAt(fwW * 0.5, fwH * 0.3, "#ff6b8b");
+          playChime();
+        }, 7150);
+
+        const t8 = setTimeout(() => {
+          if (nyHelper2) {
+            nyHelper2.classList.remove("climb-step-2");
+            nyHelper2.classList.add("climb-step-1");
+          }
+          if (nyArm2) nyArm2.classList.remove("reach-up");
+          if (nyArm1) nyArm1.classList.remove("pass-up");
+        }, 8150);
+
+        const t9 = setTimeout(() => {
+          hideComic();
+          if (nyHelper2) nyHelper2.classList.remove("climb-step-1");
+          if (nyArm2) nyArm2.classList.add("wave");
+          if (nyArm1) nyArm1.classList.add("wave");
+          if (nyHelper1) nyHelper1.classList.add("celebrating");
+          if (nyHelper2) nyHelper2.classList.add("celebrating");
+          if (nyStep1Actions) nyStep1Actions.classList.add("show");
+          if (nyToLetterBtn) nyToLetterBtn.classList.add("ready-glow");
+        }, 8850);
+
+        storyTimers = [t1, t2, t3, t4, t5, t6, t7, t8, t9];
+      }
+
+      runStorySequence();
+      if (nyReplayBtn) {
+        nyReplayBtn.addEventListener("click", () => {
+          playPop();
+          runStorySequence();
+        });
+      }
       let rafId = null;
 
       function tickFireworks() {
@@ -354,12 +388,14 @@
       tickFireworks();
 
       stopFireworks = () => {
-        [t1, t2, t3, t4, t5, t6, t7, t8, t9].forEach(clearTimeout);
+        storyTimers.forEach(clearTimeout);
         clearInterval(rocketTimer);
         if (rafId) cancelAnimationFrame(rafId);
         window.removeEventListener("resize", onResize);
       };
     }
+
+    sendUpdate(`Happy New Year ${currentYear}!`, `${cfg.herName || "She"} opened ${currentYear}!\nWish shown: "${pickedNyWish}"`);
 
     if (nyToLetterBtn) {
       nyToLetterBtn.addEventListener("click", () => {
@@ -369,9 +405,24 @@
       });
     }
 
+    if (nyDownloadLetterBtn) {
+      nyDownloadLetterBtn.addEventListener("click", () => {
+        playPop();
+        const text = nyLetterTextEl ? nyLetterTextEl.textContent : "";
+        downloadKeepsakeCard(
+          `Happy New Year ${currentYear}, Mera Cutu`,
+          text,
+          `New Year Letter | Made with love`,
+          `for-mera-cutu-${currentYear}-letter.png`,
+          "stickers/sticker-1.webp"
+        );
+      });
+    }
+
     if (nyContinueBtn) {
       nyContinueBtn.addEventListener("click", () => {
         playChime();
+        sendUpdate(`New Year Letter Read!`, `${cfg.herName || "She"} finished reading your ${currentYear} letter and entered her surprises!`);
         if (stopFireworks) stopFireworks();
         if (introScreen) introScreen.classList.remove("hidden");
         newYearScreen.classList.add("fade-out");
@@ -578,53 +629,21 @@
   }
 
   // ============================================================
-  // DOWNLOADABLE PNG KEEPSAKE GENERATOR (With Image + Date Stamp)
+  // DOWNLOADABLE PNG KEEPSAKE GENERATOR (Auto-sized, No Overlap)
   // ============================================================
   function drawKeepsakeCanvas(headerText, mainText, subText, filename, loadedImg) {
     const canvas = document.createElement("canvas");
     canvas.width = 860;
-    canvas.height = 540;
     const ctx = canvas.getContext("2d");
-
-    const grad = ctx.createLinearGradient(0, 0, 860, 540);
-    grad.addColorStop(0, "#fff0f5");
-    grad.addColorStop(1, "#fff8f3");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 860, 540);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.strokeStyle = "#3d2c2e";
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.roundRect(36, 36, 788, 468, 32);
-    ctx.fill();
-    ctx.stroke();
 
     const hasImg = Boolean(loadedImg);
     const textCenterX = hasImg ? 545 : 430;
-    const maxTextWidth = hasImg ? 420 : 640;
+    const maxTextWidth = hasImg ? 420 : 680;
+    const isLong = mainText.length > 140;
+    const bodyFont = isLong ? "600 20px sans-serif" : "bold 24px sans-serif";
+    const lineHeight = isLong ? 30 : 38;
 
-    if (hasImg) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(68, 95, 250, 250, 24);
-      ctx.clip();
-      ctx.drawImage(loadedImg, 68, 95, 250, 250);
-      ctx.restore();
-      ctx.strokeStyle = "#ffb5c5";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.roundRect(68, 95, 250, 250, 24);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = "#ff6b8b";
-    ctx.font = "bold 28px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(headerText, textCenterX, 125);
-
-    ctx.fillStyle = "#3d2c2e";
-    ctx.font = "bold 24px sans-serif";
+    ctx.font = bodyFont;
     const words = mainText.split(" ");
     const lines = [];
     let line = "";
@@ -639,16 +658,56 @@
     }
     if (line) lines.push(line);
 
-    let y = 215 - (lines.length - 1) * 16;
-    for (const l of lines.slice(0, 5)) {
+    const headerY = 110;
+    const bodyStartY = 165;
+    const bodyHeight = lines.length * lineHeight;
+    canvas.height = Math.max(540, bodyStartY + bodyHeight + 130);
+
+    const grad = ctx.createLinearGradient(0, 0, 860, canvas.height);
+    grad.addColorStop(0, "#fff0f5");
+    grad.addColorStop(1, "#fff8f3");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 860, canvas.height);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "#3d2c2e";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.roundRect(36, 36, 788, canvas.height - 72, 32);
+    ctx.fill();
+    ctx.stroke();
+
+    if (hasImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(68, 120, 250, 250, 24);
+      ctx.clip();
+      ctx.drawImage(loadedImg, 68, 120, 250, 250);
+      ctx.restore();
+      ctx.strokeStyle = "#ffb5c5";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(68, 120, 250, 250, 24);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = "#ff6b8b";
+    ctx.font = "bold 28px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(headerText, textCenterX, headerY);
+
+    ctx.fillStyle = "#3d2c2e";
+    ctx.font = bodyFont;
+    let y = hasImg ? Math.max(bodyStartY, 225 - ((lines.length - 1) * lineHeight) / 2) : bodyStartY;
+    for (const l of lines) {
       ctx.fillText(l, textCenterX, y);
-      y += 38;
+      y += lineHeight;
     }
 
     const todayStr = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
     ctx.fillStyle = "#7a5c61";
     ctx.font = "600 18px sans-serif";
-    ctx.fillText(`${subText} | ${todayStr}`, 430, 455);
+    ctx.fillText(`${subText} | ${todayStr}`, 430, canvas.height - 75);
 
     const link = document.createElement("a");
     link.download = filename;
@@ -699,7 +758,17 @@
       "bouquets/sunflowers.jpg",
       "bouquets/cherry-blossom.jpg",
       "bouquets/hydrangea-pastel.jpg",
-      "bouquets/white-lilies.jpg"
+      "bouquets/white-lilies.jpg",
+      "bouquets/peach-camellia.jpg",
+      "bouquets/forget-me-not.jpg",
+      "bouquets/coral-dahlia.jpg",
+      "bouquets/starlight-orchid.jpg",
+      "bouquets/marigold.jpg",
+      "bouquets/sweet-pea.jpg",
+      "bouquets/ranunculus.jpg",
+      "bouquets/berry-carnation.jpg",
+      "bouquets/lilac-iris.jpg",
+      "bouquets/buttercup-daisy.jpg"
     ];
     files.forEach((src) => {
       const img = new Image();
@@ -1042,7 +1111,7 @@
   const bouquetMsg = document.getElementById("bouquet-msg");
   const flowerIcons = ["flower-2", "flower", "sparkles", "heart"];
 
-  // 22 Distinct Random Flower Bouquets (8 custom illustrated bouquets + 3 botanical stickers)
+  // 21 Distinct Random Flower Bouquets (every single bouquet has its own unique image!)
   const BOUQUETS = [
     { name: "Blush Pink Roses", img: "bouquets/pink-roses.jpg", msg: "Soft pink roses picked just for my mera cutu!" },
     { name: "Lavender Dream", img: "bouquets/lavender-chamomile.jpg", msg: "Calming lavender stems for my sleepy pyara bachha!" },
@@ -1052,20 +1121,19 @@
     { name: "Cherry Blossom Bundle", img: "bouquets/cherry-blossom.jpg", msg: "Soft sakura petals floating straight to my kuchupuchu!" },
     { name: "Cotton Candy Hydrangeas", img: "bouquets/hydrangea-pastel.jpg", msg: "Fluffy pastel hydrangeas for my betu!" },
     { name: "White Lily Elegance", img: "bouquets/white-lilies.jpg", msg: "Pure white lilies for the purest heart I know!" },
-    { name: "Pressed Garden Rose", img: "stickers/sticker-1.webp", msg: "A timeless pressed rose to keep forever, babu!" },
+    { name: "Peach Camellia Wrap", img: "bouquets/peach-camellia.jpg", msg: "Warm peach camellias tied with a coral bow for my gudiya rani!" },
+    { name: "Sky Blue Forget-Me-Nots", img: "bouquets/forget-me-not.jpg", msg: "Dreamy blue wildflowers so you never forget how much I adore you!" },
+    { name: "Coral Dahlia Bunch", img: "bouquets/coral-dahlia.jpg", msg: "Bright coral dahlias for my favorite smile in the universe!" },
+    { name: "Starlight Orchid Wrap", img: "bouquets/starlight-orchid.jpg", msg: "Rare starlight orchids for my one-in-a-million girl!" },
+    { name: "Warm Marigold Sunshine", img: "bouquets/marigold.jpg", msg: "Warm golden marigolds to brighten my cutiepie's day!" },
+    { name: "Sweet Pea Pastel", img: "bouquets/sweet-pea.jpg", msg: "Pastel sweet peas wrapped in sky-blue paper for mera cutu!" },
+    { name: "Strawberry Ranunculus", img: "bouquets/ranunculus.jpg", msg: "Lush strawberry-pink petals for my pookie bachha!" },
+    { name: "Berry & Rose Bouquet", img: "bouquets/berry-carnation.jpg", msg: "Deep berry carnations wrapped up for my sonu!" },
+    { name: "Dreamy Lilac Iris", img: "bouquets/lilac-iris.jpg", msg: "Soft lilac irises tied with a lavender bow for my kuchupuchu!" },
+    { name: "Buttercup & Daisy Meadow", img: "bouquets/buttercup-daisy.jpg", msg: "Fresh meadow daisies picked just for my babu!" },
+    { name: "Pressed Garden Rose", img: "stickers/sticker-1.webp", msg: "A timeless pressed rose to keep forever, betu!" },
     { name: "Wildflower Postage Bouquet", img: "stickers/sticker-3.webp", msg: "Sent across the miles like a little love letter for my pookie bachha!" },
-    { name: "Dried Lavender Sprig", img: "stickers/sticker-6.webp", msg: "Sweet lavender scent for your cozy nights, mera cutu!" },
-    { name: "Strawberry Daisy Mix", img: "bouquets/tulips-daisy.jpg", msg: "Sweet daisies and bright blooms for my cutiepie!" },
-    { name: "Midnight Peony Wrap", img: "bouquets/red-peony.jpg", msg: "Lush peonies wrapped in blush paper for my bachha!" },
-    { name: "Buttercup & Chamomile", img: "bouquets/lavender-chamomile.jpg", msg: "Cozy chamomile blooms for your late-night call!" },
-    { name: "Sky Blue Hydrangeas", img: "bouquets/hydrangea-pastel.jpg", msg: "Dreamy sky-blue blooms so you never forget how much I adore you!" },
-    { name: "Sakura & Baby's Breath", img: "bouquets/cherry-blossom.jpg", msg: "Delicate pink blossoms tied with love for mera cutu!" },
-    { name: "Golden Hour Sunflowers", img: "bouquets/sunflowers.jpg", msg: "Warm golden glow to brighten my cutiepie's day!" },
-    { name: "Eucalyptus & Lilies", img: "bouquets/white-lilies.jpg", msg: "Fresh sage leaves and lilies wrapped up for my sonu!" },
-    { name: "Rose Quartz Bouquet", img: "bouquets/pink-roses.jpg", msg: "Soft pastel petals for my pookie bachha!" },
-    { name: "Mint & Tulip Bunch", img: "bouquets/tulips-daisy.jpg", msg: "Fresh mint-wrapped tulips for my favorite smile!" },
-    { name: "Berry & Peony Bouquet", img: "bouquets/red-peony.jpg", msg: "Deep berry blooms wrapped up for my babu!" },
-    { name: "Starlight Lilac Wrap", img: "bouquets/lavender-chamomile.jpg", msg: "Dreamy lilac wildflowers for my one-in-a-million girl!" }
+    { name: "Dried Lavender Sprig", img: "stickers/sticker-6.webp", msg: "Sweet lavender scent for your cozy nights, mera cutu!" }
   ];
   let bouquetQueue = [];
   let currentBouquet = BOUQUETS[0];

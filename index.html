@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800&family=Patrick+Hand&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=39" />
+  <link rel="stylesheet" href="styles.css?v=47" />
   <script src="vendor/lucide.min.js"></script>
 </head>
 <body>
@@ -117,23 +117,39 @@
         </div>
         <h1 id="ny-title" class="ny-title">Happy New Year 2027, Mera Cutu!</h1>
         <p id="ny-wish" class="ny-wish handwritten-text"></p>
-        <button id="ny-to-letter-btn" type="button" class="envelope-btn ny-btn">
-          <i data-lucide="mail-open" class="icon-md"></i>
-          <span>Read Your New Year Letter</span>
-        </button>
+        <div class="ny-step1-actions">
+          <button id="ny-to-letter-btn" type="button" class="envelope-btn ny-btn">
+            <i data-lucide="mail-open" class="icon-md"></i>
+            <span>Read Your New Year Letter</span>
+          </button>
+          <button id="ny-replay-btn" type="button" class="secondary-btn mini-btn" title="Replay animation">
+            <i data-lucide="rotate-ccw" class="icon-xs"></i>
+            <span>Replay</span>
+          </button>
+        </div>
       </div>
 
       <!-- Step 2: Dedicated New Year Apology & Thank-You Letter -->
       <div id="ny-step-2" class="ny-step hidden">
         <p class="ny-badge"><i data-lucide="heart" class="icon-xs"></i><span>A Note Before We Begin</span></p>
         <h2 class="ny-letter-heading">For My Mera Cutu</h2>
-        <div id="ny-letter-card" class="ny-letter-card handwritten-text">
+        <div id="ny-letter-card" class="ny-letter-card scrapbook-card handwritten-text">
+          <img src="stickers/tape-1.webp" alt="" class="washi-tape tape-top-center" aria-hidden="true" />
+          <img src="stickers/sticker-1.webp" alt="" class="corner-sticker sticker-rose" aria-hidden="true" />
+          <p class="ny-letter-salutation">My dearest Mera Cutu,</p>
           <p id="ny-letter-text"></p>
+          <p class="ny-letter-signoff">Always rooting for you,<br />All Yours</p>
         </div>
-        <button id="ny-continue-btn" type="button" class="envelope-btn ny-btn">
-          <i data-lucide="gift" class="icon-md"></i>
-          <span>Continue to Your Surprise</span>
-        </button>
+        <div class="ny-step2-actions">
+          <button id="ny-download-letter-btn" type="button" class="secondary-btn mini-btn">
+            <i data-lucide="download" class="icon-xs"></i>
+            <span>Save 2027 Letter</span>
+          </button>
+          <button id="ny-continue-btn" type="button" class="envelope-btn ny-btn">
+            <i data-lucide="gift" class="icon-md"></i>
+            <span>Continue to Your Surprise</span>
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -555,8 +571,8 @@
     </footer>
   </main>
 
-  <script src="config.js?v=39"></script>
-  <script src="ascii-scenes.js?v=39"></script>
-  <script src="script.js?v=39"></script>
+  <script src="config.js?v=46"></script>
+  <script src="ascii-scenes.js?v=46"></script>
+  <script src="script.js?v=46"></script>
 </body>
 </html>

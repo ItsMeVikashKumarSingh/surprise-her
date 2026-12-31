@@ -605,6 +605,19 @@ body.night-mode .petal {
   justify-content: flex-end;
 }
 
+.ny-team-stage::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 6%;
+  bottom: -4px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 75%);
+  pointer-events: none;
+  z-index: 1;
+}
+
 .ny-ladder {
   position: absolute;
   right: 12px;
@@ -664,12 +677,13 @@ body.night-mode .petal {
 
 .ny-helper-1 {
   left: 68px;
-  transform: translateX(-150px);
+  --hx: -150px;
+  transform: translateX(var(--hx));
 }
 
 .ny-helper-1.arrived {
   opacity: 1;
-  transform: translateX(0);
+  --hx: 0px;
 }
 
 .ny-helper-1.bend-down {
@@ -679,7 +693,8 @@ body.night-mode .petal {
 
 .ny-helper-1.hold-ladder {
   transition: transform 0.7s ease;
-  transform: translateX(108px);
+  --hx: 108px;
+  transform: translateX(var(--hx));
 }
 
 .ny-helper-2 {
@@ -808,7 +823,7 @@ body.night-mode .petal {
 
 .ny-comic-bubble {
   position: absolute;
-  top: -26px;
+  top: 6px;
   left: 48%;
   transform: translateX(-50%) scale(0.8);
   background: #fff3b0;
@@ -831,8 +846,8 @@ body.night-mode .petal {
 }
 
 @keyframes helperBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
+  0%, 100% { transform: translateX(var(--hx, 0px)) translateY(0); }
+  50% { transform: translateX(var(--hx, 0px)) translateY(-9px); }
 }
 
 .ny-helper-svg {
@@ -871,17 +886,75 @@ body.night-mode .petal {
 }
 
 .ny-letter-card {
+  position: relative;
   width: 100%;
   max-width: 560px;
   background: rgba(46, 28, 66, 0.92);
   border: 2.5px dashed #ffd166;
   border-radius: 24px;
-  padding: 22px 24px;
+  padding: 26px 24px 20px;
   color: #fff3f8;
-  font-size: 1.22rem;
-  line-height: 1.55;
+  font-size: 1.15rem;
+  line-height: 1.48;
   text-align: left;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+}
+
+.ny-letter-salutation {
+  color: #fff3b0;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.ny-letter-signoff {
+  color: #ffb5c5;
+  font-weight: 700;
+  text-align: right;
+  margin-top: 10px;
+  line-height: 1.3;
+}
+
+.ny-letter-card .sticker-rose {
+  right: auto;
+  left: -16px;
+  bottom: -14px;
+  transform: rotate(-12deg);
+}
+
+.ny-step1-actions,
+.ny-step2-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ny-step1-actions {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.ny-step1-actions.show {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ny-step1-actions .mini-btn,
+.ny-step2-actions .mini-btn {
+  margin-top: 0;
+}
+
+.ny-btn.ready-glow {
+  animation: nyBtnPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes nyBtnPulse {
+  0%, 100% { box-shadow: 0 5px 0 #d99b00, 0 0 12px rgba(255, 209, 102, 0.4); }
+  50% { box-shadow: 0 5px 0 #d99b00, 0 0 28px rgba(255, 209, 102, 0.85); }
 }
 
 .ny-btn {
