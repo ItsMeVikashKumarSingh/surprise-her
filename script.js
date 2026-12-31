@@ -13,13 +13,115 @@
   });
 
   const introGreetingEl = document.getElementById("intro-greeting");
-  if (introGreetingEl) {
-    const hr = new Date().getHours();
-    const her = cfg.herName || "Mera Cutu";
-    if (hr >= 5 && hr < 12) introGreetingEl.textContent = `Good Morning, ${her}!`;
-    else if (hr >= 12 && hr < 17) introGreetingEl.textContent = `Afternoon Sunshine, Cutiepie!`;
-    else if (hr >= 17 && hr < 22) introGreetingEl.textContent = `Cozy Evening, Pyara Bachha!`;
-    else introGreetingEl.textContent = `Still Awake, Sleepy Bachha?`;
+  const introSubEl = document.getElementById("intro-sub");
+  const introCardEl = document.getElementById("intro-card");
+  const introTagEl = document.getElementById("intro-tag");
+  const nyFireworksCanvas = document.getElementById("ny-fireworks-canvas");
+
+  const now = new Date();
+  const isNewYearDay = now.getMonth() === 0 && now.getDate() === 1;
+  const currentYear = now.getFullYear();
+
+  const newYearWishes = [
+    `A brand new year of me adoring my cutiepie starts today! Happy ${currentYear}, mera cutu!`,
+    `New year, same endless obsession with my pookie bachha. Wishing us the happiest ${currentYear}!`,
+    `First surprise of ${currentYear} just for my pyara bachha! May this year bring us closer every day.`,
+    `Cheers to ${currentYear} full of late-night calls, movie nights, and spoiling my sonu!`,
+    `Out of every wish for ${currentYear}, my favorite one is still just keeping my kuchupuchu smiling.`
+  ];
+
+  let stopFireworks = null;
+
+  if (isNewYearDay) {
+    if (introCardEl) introCardEl.classList.add("new-year-mode");
+    if (introTagEl) {
+      introTagEl.classList.add("new-year-tag");
+      introTagEl.innerHTML = `<i data-lucide="sparkles" class="icon-xs"></i><span>Happy New Year ${currentYear}</span>`;
+      refreshIcons();
+    }
+    if (introGreetingEl) {
+      introGreetingEl.textContent = `Happy New Year ${currentYear}, ${cfg.herName || "Mera Cutu"}!`;
+    }
+    if (introSubEl) {
+      introSubEl.textContent = pickRandom(newYearWishes, newYearWishes[0]);
+    }
+    if (nyFireworksCanvas) {
+      nyFireworksCanvas.classList.remove("hidden");
+      const fwCtx = nyFireworksCanvas.getContext("2d");
+      let fwW = (nyFireworksCanvas.width = window.innerWidth);
+      let fwH = (nyFireworksCanvas.height = window.innerHeight);
+      const onResize = () => {
+        fwW = nyFireworksCanvas.width = window.innerWidth;
+        fwH = nyFireworksCanvas.height = window.innerHeight;
+      };
+      window.addEventListener("resize", onResize);
+
+      const sparks = [];
+      const fwColors = ["#ff6b8b", "#ffd166", "#ffb5c5", "#cdb4db", "#90e0ef", "#ffffff"];
+
+      function launchBurst() {
+        const cx = fwW * (0.15 + Math.random() * 0.7);
+        const cy = fwH * (0.12 + Math.random() * 0.45);
+        const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+        for (let i = 0; i < 28; i++) {
+          const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.2;
+          const speed = 1.6 + Math.random() * 3.4;
+          sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color,
+            r: 2 + Math.random() * 2.2
+          });
+        }
+      }
+
+      launchBurst();
+      const burstTimer = setInterval(launchBurst, 950);
+      let rafId = null;
+
+      function tickFireworks() {
+        fwCtx.clearRect(0, 0, fwW, fwH);
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.04;
+          s.alpha -= 0.016;
+          if (s.alpha <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          fwCtx.globalAlpha = s.alpha;
+          fwCtx.fillStyle = s.color;
+          fwCtx.beginPath();
+          fwCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          fwCtx.fill();
+        }
+        fwCtx.globalAlpha = 1;
+        rafId = requestAnimationFrame(tickFireworks);
+      }
+      tickFireworks();
+
+      stopFireworks = () => {
+        clearInterval(burstTimer);
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener("resize", onResize);
+        nyFireworksCanvas.classList.add("hidden");
+      };
+    }
+  } else {
+    if (introGreetingEl) {
+      const hr = now.getHours();
+      const her = cfg.herName || "Mera Cutu";
+      if (hr >= 5 && hr < 12) introGreetingEl.textContent = `Good Morning, ${her}!`;
+      else if (hr >= 12 && hr < 17) introGreetingEl.textContent = `Afternoon Sunshine, Cutiepie!`;
+      else if (hr >= 17 && hr < 22) introGreetingEl.textContent = `Cozy Evening, Pyara Bachha!`;
+      else introGreetingEl.textContent = `Still Awake, Sleepy Bachha?`;
+    }
+    if (introSubEl) introSubEl.textContent = pickRandom(cfg.introSubtitles, introSubEl.textContent);
   }
 
   // Gentle Falling Petals / Stars
@@ -35,9 +137,6 @@
       petalLayer.appendChild(petal);
     }
   }
-  const introSubEl = document.getElementById("intro-sub");
-  if (introSubEl) introSubEl.textContent = pickRandom(cfg.introSubtitles, introSubEl.textContent);
-
   const heroTitleEl = document.querySelector("[data-bind='heroTitle']");
   if (heroTitleEl) heroTitleEl.textContent = pickRandom(cfg.heroTitles, heroTitleEl.textContent);
 
@@ -465,7 +564,16 @@
       return;
     }
 
-    const scene = pool[Math.floor(Math.random() * pool.length)];
+    const nyScene = {
+      title: `Happy New Year ${currentYear}!`,
+      caption: `Wishing my mera cutu the brightest, happiest ${currentYear}!`,
+      frames: [
+        `         .     *     .         \n       *   \\   |   /   *       \n     .   --  ( * )  --   .     \n       *   /   |   \\   *       \n   +     .     *     .     +   \n                               \n     HAPPY NEW YEAR ${currentYear}!     `,
+        `       +       .       +       \n     .   \\     |     /   .     \n   +   ---  (  +  )  ---   +   \n     .   /     |     \\   .     \n   *   +       .       +   *   \n                               \n   * HAPPY NEW YEAR ${currentYear}! *   `
+      ]
+    };
+
+    const scene = isNewYearDay ? nyScene : pool[Math.floor(Math.random() * pool.length)];
     let frameIdx = 0;
     if (splashTitle) splashTitle.textContent = scene.title;
     if (splashCaption) splashCaption.textContent = scene.caption;
@@ -518,6 +626,7 @@
     setTimeout(() => {
       introScreen.classList.add("fade-out");
       setTimeout(() => {
+        if (stopFireworks) stopFireworks();
         introScreen.classList.add("hidden");
         playFullScreenAsciiSplash(() => {
           mainContent.classList.remove("hidden");

@@ -441,6 +441,7 @@ body.night-mode .petal {
 
 .intro-card {
   position: relative;
+  z-index: 2;
   background: var(--card-bg);
   border: 3px solid var(--border-dark);
   border-radius: 32px;
@@ -449,6 +450,33 @@ body.night-mode .petal {
   width: 100%;
   text-align: center;
   box-shadow: var(--shadow-cute), var(--shadow-soft);
+}
+
+/* New Year First-Screen Celebration (Only on Jan 1st) */
+.ny-fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.intro-card.new-year-mode {
+  border-color: #f4b400;
+  box-shadow: 0 6px 0 #d99b00, 0 0 36px rgba(255, 209, 102, 0.45);
+  animation: nyCardGlow 2.4s ease-in-out infinite;
+}
+
+@keyframes nyCardGlow {
+  0%, 100% { box-shadow: 0 6px 0 #d99b00, 0 0 28px rgba(255, 209, 102, 0.35); }
+  50% { box-shadow: 0 6px 0 #d99b00, 0 0 46px rgba(255, 107, 139, 0.45); }
+}
+
+.intro-tag.new-year-tag {
+  background: linear-gradient(90deg, #fff3b0, #ffd6e0);
+  border-color: #d99b00;
+  color: #3d2c2e;
 }
 
 .mascot-wrap {
